@@ -57,6 +57,28 @@ export default function VendorPortalPage() {
   const [locationSource, setLocationSource] = useState(coords.source === 'gps' ? 'gps' : '');
   const [bizError, setBizError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [resettingTestShop, setResettingTestShop] = useState(false);
+
+  const isDevTestAccount = user?.email?.toLowerCase() === 'test@gmail.com';
+
+  async function handleResetDevTestShop() {
+    setResettingTestShop(true);
+    try {
+      await api.delete('/auth/dev-test-business');
+      setMyBusiness(null);
+      setStep(1);
+      setBizName('');
+      setBizPhone('');
+      setBizNote('');
+      setBizAddress('');
+      setCategoryAnswers({});
+      navigate('/vendor', { replace: true });
+    } catch (err) {
+      setBizError(err.response?.data?.message || 'Could not reset test shop.');
+    } finally {
+      setResettingTestShop(false);
+    }
+  }
 
   // Sync detected GPS into onboarding if vendor hasn't manually pinned yet
   useEffect(() => {
@@ -196,6 +218,17 @@ export default function VendorPortalPage() {
                 >
                   <span>👀</span>
                   <span>Preview What Students See</span>
+                </button>
+              )}
+              {myBusiness && isDevTestAccount && (
+                <button
+                  type="button"
+                  disabled={resettingTestShop}
+                  onClick={handleResetDevTestShop}
+                  className="min-h-[46px] px-4 py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-sm font-bold transition flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                >
+                  <span>🧪</span>
+                  <span>{resettingTestShop ? 'Resetting...' : 'Reset Test Shop (Try Another Service)'}</span>
                 </button>
               )}
               <Link

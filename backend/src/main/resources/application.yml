@@ -107,3 +107,9 @@ app:
   # Comma-separated list of real admin emails granted ROLE_ADMIN after passing Email OTP
   admin:
     emails: ${ADMIN_EMAILS:pushprajsinghal193@gmail.com,vinnie24092004@gmail.com}
+
+  # Local/QA test account (set DEV_TEST_LOGIN_ENABLED=false in production)
+  auth:
+    dev-test-enabled: ${DEV_TEST_LOGIN_ENABLED:true}
+    dev-test-email: ${DEV_TEST_EMAIL:test@gmail.com}
+    dev-test-otp: ${DEV_TEST_OTP:000000}

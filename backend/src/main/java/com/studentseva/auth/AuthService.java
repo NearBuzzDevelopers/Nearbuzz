@@ -3,10 +3,13 @@ package com.studentseva.auth;
 import com.studentseva.auth.dto.AuthResponse;
 import com.studentseva.auth.dto.SendOtpRequest;
 import com.studentseva.auth.dto.VerifyOtpRequest;
+import com.studentseva.businesses.BusinessRepository;
 import com.studentseva.common.exceptions.ForbiddenException;
 import com.studentseva.common.exceptions.NotFoundException;
 import com.studentseva.users.User;
 import com.studentseva.users.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseCookie;
 import org.springframework.security.core.Authentication;
@@ -28,8 +31,11 @@ import java.util.stream.Collectors;
 @Service
 public class AuthService {
 
+    private static final Logger log = LoggerFactory.getLogger(AuthService.class);
+
     private final OtpRepository otpRepository;
     private final UserRepository userRepository;
+    private final BusinessRepository businessRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final EmailService emailService;
@@ -47,14 +53,25 @@ public class AuthService {
     @Value("${app.admin.emails:}")
     private String adminEmailsConfig;
 
+    @Value("${app.auth.dev-test-enabled:false}")
+    private boolean devTestEnabled;
+
+    @Value("${app.auth.dev-test-email:}")
+    private String devTestEmail;
+
+    @Value("${app.auth.dev-test-otp:000000}")
+    private String devTestOtp;
+
     public AuthService(
             OtpRepository otpRepository,
             UserRepository userRepository,
+            BusinessRepository businessRepository,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             EmailService emailService) {
         this.otpRepository = otpRepository;
         this.userRepository = userRepository;
+        this.businessRepository = businessRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.emailService = emailService;
@@ -66,17 +83,21 @@ public class AuthService {
     @Transactional
     public void sendOtp(SendOtpRequest request) {
         String email = request.email().trim().toLowerCase();
+        boolean isDevAccount = isDevTestEmail(email);
 
-        // 1. Rate limiting check (e.g. max 5 OTPs within 10 minutes)
-        Instant tenMinutesAgo = Instant.now().minus(10, ChronoUnit.MINUTES);
-        long recentRequests = otpRepository.countByEmailAndCreatedAtAfter(email, tenMinutesAgo);
-        if (recentRequests >= maxOtpPer10Minutes) {
-            throw new IllegalStateException("Too many OTP requests. Please wait a few minutes before trying again.");
+        // 1. Rate limiting check (bypassed for configured QA/dev test account)
+        if (!isDevAccount) {
+            Instant tenMinutesAgo = Instant.now().minus(10, ChronoUnit.MINUTES);
+            long recentRequests = otpRepository.countByEmailAndCreatedAtAfter(email, tenMinutesAgo);
+            if (recentRequests >= maxOtpPer10Minutes) {
+                throw new IllegalStateException("Too many OTP requests. Please wait a few minutes before trying again.");
+            }
         }
 
-        // 2. Generate cryptographically strong 6-digit code
-        int code = 100000 + secureRandom.nextInt(900000);
-        String plainOtp = String.valueOf(code);
+        // 2. Generate 6-digit code (fixed configured OTP for dev test account)
+        String plainOtp = isDevAccount
+                ? devTestOtp.trim()
+                : String.valueOf(100000 + secureRandom.nextInt(900000));
 
         // 3. Hash OTP using BCrypt for database storage
         String otpHash = passwordEncoder.encode(plainOtp);
@@ -92,8 +113,12 @@ public class AuthService {
         OtpRequest otpRequest = new OtpRequest(email, otpHash, purpose, expiresAt);
         otpRepository.save(otpRequest);
 
-        // 6. Send email (with dev console fallback)
-        emailService.sendOtpEmail(email, plainOtp);
+        // 6. Send email (skip external mail provider for dev test account)
+        if (isDevAccount) {
+            log.info("[NearBuzz DEV] Test OTP ready for {} -> {}", email, plainOtp);
+        } else {
+            emailService.sendOtpEmail(email, plainOtp);
+        }
     }
 
     /**
@@ -219,6 +244,30 @@ public class AuthService {
                 user.getStatus().name(),
                 token
         );
+    }
+
+    /**
+     * Allows the configured QA/dev test account to delete its test business and re-inspect
+     * first-time vendor registration/onboarding across all 6 business categories.
+     */
+    @Transactional
+    public void resetDevTestAccountBusiness(String userEmail) {
+        if (!isDevTestEmail(userEmail)) {
+            throw new ForbiddenException("Resetting test business is only permitted for the configured dev test account.");
+        }
+        User user = userRepository.findByEmail(userEmail.trim().toLowerCase())
+                .orElseThrow(() -> new NotFoundException("Test user not found: " + userEmail));
+
+        businessRepository.findByOwnerId(user.getId())
+                .ifPresent(businessRepository::delete);
+    }
+
+    private boolean isDevTestEmail(String email) {
+        return devTestEnabled
+                && email != null
+                && devTestEmail != null
+                && !devTestEmail.isBlank()
+                && email.trim().equalsIgnoreCase(devTestEmail.trim());
     }
 
     private boolean isConfiguredAdminEmail(String email) {
