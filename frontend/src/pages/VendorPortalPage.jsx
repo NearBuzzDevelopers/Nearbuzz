@@ -6,6 +6,7 @@ import { useLocationContext } from '../context/LocationContext';
 import Navbar from '../components/Navbar';
 import VendorStudio from '../components/VendorStudio';
 import HostelDashboard from '../components/vendor/dashboards/HostelDashboard';
+import MessDashboard from '../components/vendor/dashboards/MessDashboard';
 import { LocationPickerMap, StudentPreviewModal } from '../components/vendor';
 import {
   CATEGORY_TO_BUSINESS_TYPE,
@@ -199,6 +200,13 @@ export default function VendorPortalPage() {
         ) : myBusiness ? (
           myBusinessType === 'hostel' ? (
             <HostelDashboard
+              business={myBusiness}
+              onBusinessUpdated={setMyBusiness}
+              previewOpen={previewOpen}
+              onClosePreview={() => setPreviewOpen(false)}
+            />
+          ) : myBusinessType === 'mess' ? (
+            <MessDashboard
               business={myBusiness}
               onBusinessUpdated={setMyBusiness}
               previewOpen={previewOpen}
