@@ -43,6 +43,15 @@ export const CATEGORY_LABELS = Object.fromEntries(
   CATEGORIES.filter((c) => c.value).map((c) => [c.value, c.label])
 );
 
+export const CATEGORY_EMOJI = {
+  HOSTEL_PG: '🏠',
+  MESS_TIFFIN: '🍱',
+  PRINTING: '🖨️',
+  BOOKS_STATIONERY: '📚',
+  KIRANA: '🛒',
+  LIBRARY: '📖',
+};
+
 export const CATEGORY_BADGE_COLORS = {
   HOSTEL_PG: 'bg-indigo-100 text-indigo-700',
   MESS_TIFFIN: 'bg-amber-100 text-amber-800',
@@ -237,4 +246,14 @@ export function getOsmEmbedUrl(lat, lng, delta = 0.004) {
   const maxLng = (Number(lng) + delta).toFixed(6);
   const maxLat = (Number(lat) + delta).toFixed(6);
   return `https://www.openstreetmap.org/export/embed.html?bbox=${minLng}%2C${minLat}%2C${maxLng}%2C${maxLat}&layer=mapnik&marker=${lat}%2C${lng}`;
+}
+
+export function getWhatsAppUrl(phoneOrWhatsapp, businessName, specificItem = '') {
+  const digits = String(phoneOrWhatsapp || '').replace(/[^\d]/g, '');
+  if (!digits) return null;
+  const normalized = digits.length === 10 ? `91${digits}` : digits;
+  const msg = specificItem
+    ? `Hi, I saw ${businessName} on NearBuzz. Is "${specificItem}" available right now?`
+    : `Hi, I saw ${businessName} on NearBuzz. Could you share today's availability?`;
+  return `https://wa.me/${normalized}?text=${encodeURIComponent(msg)}`;
 }

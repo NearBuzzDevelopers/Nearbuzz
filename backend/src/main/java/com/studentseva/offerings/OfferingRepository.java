@@ -22,4 +22,6 @@ public interface OfferingRepository extends JpaRepository<Offering, UUID> {
 
     List<Offering> findByBusinessIdAndOfferingTypeAndStatusOrderByCreatedAtDesc(
             UUID businessId, Offering.OfferingType offeringType, Offering.Status status);
+
+    List<Offering> findByBusinessIdIn(List<UUID> businessIds);
 }

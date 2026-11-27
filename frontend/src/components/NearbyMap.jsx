@@ -65,7 +65,13 @@ function buildPopupElement(biz, onOpenBusiness) {
 /**
  * NearbyMap — Interactive OpenStreetMap view showing student's reference point and shop pins.
  */
-export default function NearbyMap({ centerCoords, businesses, radiusMeters }) {
+export default function NearbyMap({
+  centerCoords,
+  businesses,
+  radiusMeters,
+  onSelectBusiness,
+  selectedBusinessId,
+}) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const layerGroupRef = useRef(null);
@@ -133,17 +139,35 @@ export default function NearbyMap({ centerCoords, businesses, radiusMeters }) {
       boundsPoints.push([biz.latitude, biz.longitude]);
 
       const emoji = CATEGORY_EMOJI[biz.category] || '📍';
+      const isSelected = selectedBusinessId && selectedBusinessId === biz.id;
+      const priceTag = biz.priceText ? ` ${biz.priceText}` : '';
       const shopIcon = L.divIcon({
         className: '',
-        html: `<div style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9999px;background:#ffffff;border:2px solid #4338ca;box-shadow:0 2px 8px rgba(0,0,0,0.25);font-size:16px;">${emoji}</div>`,
-        iconSize: [34, 34],
-        iconAnchor: [17, 17],
+        html: `<div style="display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:9999px;background:${
+          isSelected ? '#4f46e5' : '#ffffff'
+        };color:${isSelected ? '#ffffff' : '#312e81'};border:2px solid ${
+          isSelected ? '#ffffff' : '#4338ca'
+        };box-shadow:0 3px 10px rgba(15,23,42,0.22);font-size:11px;font-weight:800;white-space:nowrap;"><span>${emoji}</span><span>${priceTag.trim() || ''}</span></div>`,
+        iconSize: [74, 30],
+        iconAnchor: [37, 15],
       });
 
-      const popupNode = buildPopupElement(biz, (id) => navigate(`/businesses/${id}`));
-      L.marker([biz.latitude, biz.longitude], { icon: shopIcon })
-        .bindPopup(popupNode)
-        .addTo(layer);
+      const handleOpen = (id) => {
+        if (onSelectBusiness) {
+          const found = businesses.find((b) => b.id === id);
+          if (found) onSelectBusiness(found);
+        } else {
+          navigate(`/businesses/${id}`);
+        }
+      };
+
+      const marker = L.marker([biz.latitude, biz.longitude], { icon: shopIcon });
+      if (onSelectBusiness) {
+        marker.on('click', () => onSelectBusiness(biz));
+      } else {
+        marker.bindPopup(buildPopupElement(biz, handleOpen));
+      }
+      marker.addTo(layer);
     });
 
     if (boundsPoints.length > 1) {
@@ -151,7 +175,7 @@ export default function NearbyMap({ centerCoords, businesses, radiusMeters }) {
     } else {
       map.setView([centerCoords.lat, centerCoords.lng], 15);
     }
-  }, [centerCoords, businesses, radiusMeters, navigate]);
+  }, [centerCoords, businesses, radiusMeters, navigate, onSelectBusiness, selectedBusinessId]);
 
   return (
     <div className="space-y-2">

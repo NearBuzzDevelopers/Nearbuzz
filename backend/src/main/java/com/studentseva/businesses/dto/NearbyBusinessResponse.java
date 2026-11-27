@@ -1,11 +1,14 @@
 package com.studentseva.businesses.dto;
 
+import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
- * Response DTO for nearby spatial search.
- * Contains full business details plus the geodesic distance in meters from the user's location.
+ * Enriched response DTO for student Discover cards, Interactive Map pins, and AI Search hits.
+ * Combines PostGIS distance with category-specific metadata, live availability, and price summary.
  */
 public record NearbyBusinessResponse(
         UUID id,
@@ -13,6 +16,7 @@ public record NearbyBusinessResponse(
         String ownerName,
         String name,
         String category,
+        String businessType,
         String description,
         String address,
         Double latitude,
@@ -22,7 +26,14 @@ public record NearbyBusinessResponse(
         String status,
         String verificationStatus,
         Double distanceMeters,
-        Instant createdAt
+        Instant createdAt,
+        Map<String, Object> metadata,
+        Boolean openNow,
+        Boolean availableToday,
+        BigDecimal startingPrice,
+        String priceText,
+        String liveStatus,
+        String liveTone,
+        List<String> tags
 ) {
 }
-

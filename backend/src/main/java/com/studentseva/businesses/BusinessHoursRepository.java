@@ -16,4 +16,6 @@ public interface BusinessHoursRepository extends JpaRepository<BusinessHours, UU
     List<BusinessHours> findByBusinessIdOrderByDayOfWeekAsc(UUID businessId);
 
     Optional<BusinessHours> findByBusinessIdAndDayOfWeek(UUID businessId, Short dayOfWeek);
+
+    List<BusinessHours> findByBusinessIdIn(List<UUID> businessIds);
 }
