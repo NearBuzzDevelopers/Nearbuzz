@@ -59,12 +59,13 @@ public class ReportController {
 
     @PatchMapping("/admin/reports/{reportId}")
     @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "Resolve or dismiss a listing report, optionally suspending the listing (ADMIN only)")
+    @Operation(summary = "Resolve, dismiss, or reopen a listing report, optionally suspending the listing (ADMIN only)")
     public ResponseEntity<ListingReportResponse> resolveReport(
             @PathVariable UUID reportId,
-            @Valid @RequestBody ResolveReportRequest request
+            @Valid @RequestBody ResolveReportRequest request,
+            Authentication authentication
     ) {
-        return ResponseEntity.ok(reportService.resolveReport(reportId, request));
+        return ResponseEntity.ok(reportService.resolveReport(reportId, request, authentication.getName()));
     }
 
     @PatchMapping("/admin/businesses/{businessId}/verification")
@@ -72,9 +73,16 @@ public class ReportController {
     @Operation(summary = "Update a business verification status (VERIFIED / SUSPENDED / PENDING) (ADMIN only)")
     public ResponseEntity<BusinessResponse> updateBusinessVerification(
             @PathVariable UUID businessId,
-            @Valid @RequestBody UpdateBusinessVerificationRequest request
+            @Valid @RequestBody UpdateBusinessVerificationRequest request,
+            Authentication authentication
     ) {
         return ResponseEntity.ok(
-                reportService.updateBusinessVerification(businessId, request.verificationStatus()));
+                reportService.updateBusinessVerification(
+                        businessId,
+                        request.verificationStatus(),
+                        request.reason(),
+                        authentication.getName()
+                )
+        );
     }
 }
