@@ -9,6 +9,7 @@ import HostelDashboard from '../components/vendor/dashboards/HostelDashboard';
 import MessDashboard from '../components/vendor/dashboards/MessDashboard';
 import PrintingDashboard from '../components/vendor/dashboards/PrintingDashboard';
 import BooksDashboard from '../components/vendor/dashboards/BooksDashboard';
+import KiranaDashboard from '../components/vendor/dashboards/KiranaDashboard';
 import { LocationPickerMap, StudentPreviewModal } from '../components/vendor';
 
 const VENDOR_DASHBOARD_MAP = {
@@ -16,6 +17,7 @@ const VENDOR_DASHBOARD_MAP = {
   mess: MessDashboard,
   printing: PrintingDashboard,
   books: BooksDashboard,
+  kirana: KiranaDashboard,
 };
 import {
   CATEGORY_TO_BUSINESS_TYPE,
