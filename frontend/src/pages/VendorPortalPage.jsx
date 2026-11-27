@@ -8,12 +8,14 @@ import VendorStudio from '../components/VendorStudio';
 import HostelDashboard from '../components/vendor/dashboards/HostelDashboard';
 import MessDashboard from '../components/vendor/dashboards/MessDashboard';
 import PrintingDashboard from '../components/vendor/dashboards/PrintingDashboard';
+import BooksDashboard from '../components/vendor/dashboards/BooksDashboard';
 import { LocationPickerMap, StudentPreviewModal } from '../components/vendor';
 
 const VENDOR_DASHBOARD_MAP = {
   hostel: HostelDashboard,
   mess: MessDashboard,
   printing: PrintingDashboard,
+  books: BooksDashboard,
 };
 import {
   CATEGORY_TO_BUSINESS_TYPE,
