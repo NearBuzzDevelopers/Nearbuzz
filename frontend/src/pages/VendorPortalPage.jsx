@@ -7,7 +7,14 @@ import Navbar from '../components/Navbar';
 import VendorStudio from '../components/VendorStudio';
 import HostelDashboard from '../components/vendor/dashboards/HostelDashboard';
 import MessDashboard from '../components/vendor/dashboards/MessDashboard';
+import PrintingDashboard from '../components/vendor/dashboards/PrintingDashboard';
 import { LocationPickerMap, StudentPreviewModal } from '../components/vendor';
+
+const VENDOR_DASHBOARD_MAP = {
+  hostel: HostelDashboard,
+  mess: MessDashboard,
+  printing: PrintingDashboard,
+};
 import {
   CATEGORY_TO_BUSINESS_TYPE,
   VENDOR_CATEGORY_CONFIG,
@@ -198,20 +205,18 @@ export default function VendorPortalPage() {
         {loadingBiz ? (
           <div className="h-44 bg-white rounded-2xl border border-emerald-100 animate-pulse" />
         ) : myBusiness ? (
-          myBusinessType === 'hostel' ? (
-            <HostelDashboard
-              business={myBusiness}
-              onBusinessUpdated={setMyBusiness}
-              previewOpen={previewOpen}
-              onClosePreview={() => setPreviewOpen(false)}
-            />
-          ) : myBusinessType === 'mess' ? (
-            <MessDashboard
-              business={myBusiness}
-              onBusinessUpdated={setMyBusiness}
-              previewOpen={previewOpen}
-              onClosePreview={() => setPreviewOpen(false)}
-            />
+          VENDOR_DASHBOARD_MAP[myBusinessType] ? (
+            (() => {
+              const ActiveDashboard = VENDOR_DASHBOARD_MAP[myBusinessType];
+              return (
+                <ActiveDashboard
+                  business={myBusiness}
+                  onBusinessUpdated={setMyBusiness}
+                  previewOpen={previewOpen}
+                  onClosePreview={() => setPreviewOpen(false)}
+                />
+              );
+            })()
           ) : (
             <>
               <div className="bg-white rounded-2xl border border-emerald-100 p-4 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
