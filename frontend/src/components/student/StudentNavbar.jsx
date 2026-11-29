@@ -1,9 +1,19 @@
 import { Link, useNavigate } from 'react-router-dom';
+import {
+  Bell,
+  Bookmark,
+  Compass,
+  GraduationCap,
+  LogOut,
+  ShieldCheck,
+  Store,
+  User,
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 /**
- * Sticky Indigo & Blue Student Navigation Bar + Mobile Bottom Nav matching the Campus Radar reference UI.
- * Provides 3 primary Student tabs: Discover, Updates (with unread badge), and Saved (with count badge).
+ * Sticky Dark Espresso & Burnished Copper Student Navigation Bar + Mobile Bottom Dock.
+ * Provides 3 primary Student tabs: Discover, Updates (with unread dot), and Saved.
  */
 export default function StudentNavbar({
   activeTab,
@@ -20,60 +30,70 @@ export default function StudentNavbar({
   }
 
   const tabs = [
-    { id: 'discover', icon: '🔍', label: 'Discover' },
-    { id: 'updates', icon: '🔔', label: 'Updates', badge: unreadUpdatesCount, badgeTone: 'unread' },
-    { id: 'saved', icon: '🔖', label: 'Saved', badge: savedCount, badgeTone: 'saved' },
+    { id: 'discover', Icon: Compass, label: 'Discover' },
+    {
+      id: 'updates',
+      Icon: Bell,
+      label: 'Live Updates',
+      badge: unreadUpdatesCount,
+      badgeTone: 'unread',
+    },
+    {
+      id: 'saved',
+      Icon: Bookmark,
+      label: 'Saved',
+      badge: savedCount,
+      badgeTone: 'saved',
+    },
   ];
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-[66px] flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-40 bg-[#0F0D0C]/85 backdrop-blur-md border-b border-white/[0.07]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-7 h-[74px] flex items-center justify-between gap-3">
           {/* Brand */}
           <button
             type="button"
             onClick={() => onSelectTab('discover')}
-            className="flex items-center gap-2.5 text-left cursor-pointer"
+            className="flex items-center gap-3 text-left cursor-pointer group"
           >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#4F46E5] to-[#2563EB] text-white font-extrabold text-[15px] flex items-center justify-center shadow-sm shrink-0">
+            <div className="w-9 h-9 rounded-[10px] bg-gradient-to-br from-[#F97316] to-[#EA580C] text-[#110F0E] font-extrabold text-[13px] flex items-center justify-center shadow-[0_4px_16px_rgba(249,115,22,0.3)] shrink-0 group-hover:scale-105 transition">
               NB
             </div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[19px] font-extrabold tracking-tight text-[#0F172A]">
-                NearBuzz
-              </span>
-              <span className="hidden sm:inline-block text-[11px] font-bold text-[#4F46E5] bg-[#EEF2FF] border border-[#C7D2FE] px-2.5 py-0.5 rounded-full">
-                Campus Radar
-              </span>
-            </div>
+            <span className="font-brand text-[20px] font-bold tracking-tight text-[#FAF7F5]">
+              NearBuzz
+            </span>
           </button>
 
-          {/* Desktop 3-Tab Switcher */}
+          {/* Desktop 3-Tab Floating Pill Switcher */}
           <nav
             aria-label="Main student navigation"
-            className="hidden md:flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl"
+            className="hidden md:flex items-center gap-1 bg-white/[0.04] border border-white/[0.08] p-1 rounded-full"
           >
             {tabs.map((t) => {
               const active = activeTab === t.id;
+              const IconComp = t.Icon;
               return (
                 <button
                   key={t.id}
                   type="button"
                   onClick={() => onSelectTab(t.id)}
-                  className={`px-4 py-2 rounded-xl text-sm font-bold inline-flex items-center gap-2 transition cursor-pointer ${
+                  className={`px-4 py-1.5 rounded-full text-[13px] font-semibold inline-flex items-center gap-2 transition cursor-pointer ${
                     active
-                      ? 'bg-white text-[#4F46E5] shadow-xs'
-                      : 'text-slate-600 hover:text-[#4F46E5] hover:bg-white/60'
+                      ? 'bg-[#FAF7F5] text-[#110F0E] shadow-xs font-bold'
+                      : 'text-[#A8A29E] hover:text-[#FAF7F5]'
                   }`}
                 >
-                  <span>{t.icon}</span>
+                  <IconComp className="w-3.5 h-3.5" strokeWidth={2.1} />
                   <span>{t.label}</span>
                   {t.badge > 0 && (
                     <span
-                      className={`text-[11px] font-extrabold min-w-[20px] h-5 px-1.5 rounded-full inline-flex items-center justify-center ${
+                      className={`text-[10.5px] font-extrabold min-w-[19px] h-[19px] px-1.5 rounded-full inline-flex items-center justify-center ${
                         t.badgeTone === 'unread'
-                          ? 'bg-red-500 text-white'
-                          : 'bg-[#EEF2FF] text-[#4F46E5]'
+                          ? 'bg-[#F97316] text-[#110F0E]'
+                          : active
+                          ? 'bg-[#110F0E]/10 text-[#110F0E]'
+                          : 'bg-white/10 text-[#FB923C]'
                       }`}
                     >
                       {t.badge}
@@ -84,75 +104,92 @@ export default function StudentNavbar({
             })}
           </nav>
 
-          {/* Right User / Auth Pill */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          {/* Right User / Auth Actions */}
+          <div className="flex items-center gap-2.5 sm:gap-3.5">
             {user?.role === 'VENDOR' && (
               <Link
                 to="/vendor"
-                className="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-extrabold hover:bg-emerald-100 transition"
+                className="px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-emerald-500/25 transition"
               >
-                🏪 My Shop
+                <Store className="w-3.5 h-3.5" />
+                <span>My Shop</span>
               </Link>
             )}
             {user?.role === 'ADMIN' && (
               <Link
                 to="/admin"
-                className="px-3 py-1.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-extrabold hover:bg-red-100 transition"
+                className="px-3 py-1.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-rose-500/25 transition"
               >
-                🛡️ Admin
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Admin</span>
+              </Link>
+            )}
+
+            {!user && (
+              <Link
+                to="/login"
+                className="hidden sm:inline-block text-[13px] font-semibold text-[#A8A29E] hover:text-[#FAF7F5] transition"
+              >
+                For Shop Owners
               </Link>
             )}
 
             {user ? (
               <>
-                <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EEF2FF] text-[#4338CA] border border-[#C7D2FE] text-xs font-bold">
-                  <span>{user.role === 'STUDENT' ? '🎓' : '👤'}</span>
+                <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/10 text-[#FAF7F5] text-xs font-semibold">
+                  {user.role === 'STUDENT' ? (
+                    <GraduationCap className="w-3.5 h-3.5 text-[#FB923C]" />
+                  ) : (
+                    <User className="w-3.5 h-3.5 text-[#FB923C]" />
+                  )}
                   <span className="max-w-[110px] truncate">{user.name || 'Student'}</span>
                 </span>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="text-xs sm:text-sm font-bold text-slate-600 hover:text-red-600 px-2.5 py-1.5 rounded-lg hover:bg-red-50 transition cursor-pointer"
+                  className="text-xs sm:text-[13px] font-semibold text-[#A8A29E] hover:text-rose-400 px-2.5 py-1.5 rounded-full hover:bg-white/[0.05] inline-flex items-center gap-1.5 transition cursor-pointer"
                 >
-                  Sign Out
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Sign Out</span>
                 </button>
               </>
             ) : (
               <Link
                 to="/login"
-                className="px-4 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs sm:text-sm font-bold shadow-xs transition"
+                className="px-4 sm:px-5 py-2 rounded-full bg-[#F97316] hover:bg-[#FB923C] text-[#110F0E] text-xs sm:text-[13px] font-bold shadow-[0_6px_20px_rgba(249,115,22,0.28)] transition"
               >
-                Sign In
+                Student Sign In
               </Link>
             )}
           </div>
         </div>
       </header>
 
-      {/* Mobile Bottom 3-Tab Bar */}
+      {/* Mobile Bottom 3-Tab Dock */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 grid grid-cols-3 px-2 py-1.5 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#14110F]/95 backdrop-blur-lg border-t border-white/10 grid grid-cols-3 px-2 py-1.5 shadow-[0_-8px_24px_rgba(0,0,0,0.45)]"
       >
         {tabs.map((t) => {
           const active = activeTab === t.id;
+          const IconComp = t.Icon;
           return (
             <button
               key={t.id}
               type="button"
               onClick={() => onSelectTab(t.id)}
-              className={`relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer ${
-                active ? 'text-[#4F46E5] bg-[#EEF2FF]' : 'text-slate-500'
+              className={`relative flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer transition ${
+                active ? 'text-[#FB923C] bg-white/[0.07]' : 'text-[#A8A29E]'
               }`}
             >
-              <span className="text-lg leading-none">{t.icon}</span>
+              <IconComp className="w-4 h-4" strokeWidth={2.1} />
               <span>{t.label}</span>
               {t.badge > 0 && (
                 <span
-                  className={`absolute top-1 right-[calc(50%-22px)] text-[10px] font-extrabold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center ${
+                  className={`absolute top-1 right-[calc(50%-22px)] text-[10px] font-extrabold min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center ${
                     t.badgeTone === 'unread'
-                      ? 'bg-red-500 text-white'
-                      : 'bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE]'
+                      ? 'bg-[#F97316] text-[#110F0E]'
+                      : 'bg-white/15 text-[#FB923C]'
                   }`}
                 >
                   {t.badge}

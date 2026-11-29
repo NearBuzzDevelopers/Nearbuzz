@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Check, Flag, X } from 'lucide-react';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 
@@ -11,7 +12,7 @@ const REPORT_REASONS = [
 ];
 
 /**
- * Report Issue Modal wired to POST /api/v1/businesses/{id}/reports.
+ * Dark Espresso Report Issue Modal wired to POST /api/v1/businesses/{id}/reports.
  */
 export default function ReportIssueModal({ shop, open, onClose, onReported }) {
   const { user } = useAuth();
@@ -55,33 +56,36 @@ export default function ReportIssueModal({ shop, open, onClose, onReported }) {
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto"
     >
       <div
         role="dialog"
         aria-modal="true"
-        className="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto"
+        className="bg-[#181513] w-full max-w-md rounded-2xl shadow-2xl border border-white/15 overflow-hidden my-auto text-[#FAF7F5]"
       >
-        <div className="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3">
-          <div>
-            <h2 className="text-[17px] font-extrabold text-[#0F172A]">
-              Report an Issue
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">{shop.name}</p>
+        <div className="px-5 py-4 border-b border-white/10 flex items-start justify-between gap-3 bg-[#14110F]">
+          <div className="flex items-center gap-2.5">
+            <Flag className="w-4 h-4 text-[#FB923C]" />
+            <div>
+              <h2 className="text-[17px] font-bold text-[#FAF7F5]">
+                Report an Issue
+              </h2>
+              <p className="text-xs text-[#A8A29E] mt-0.5">{shop.name}</p>
+            </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close report modal"
-            className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold cursor-pointer"
+            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#FAF7F5] flex items-center justify-center cursor-pointer transition"
           >
-            ✕
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 bg-slate-50 space-y-4">
+        <form onSubmit={handleSubmit} className="p-5 bg-[#0F0D0C] space-y-4">
           {error && (
-            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-red-700">
+            <div className="p-3 rounded-xl bg-rose-950/60 border border-rose-500/40 text-xs font-bold text-rose-200">
               {error}
             </div>
           )}
@@ -94,20 +98,21 @@ export default function ReportIssueModal({ shop, open, onClose, onReported }) {
                   key={r}
                   type="button"
                   onClick={() => setReason(r)}
-                  className={`text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer ${
+                  className={`text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border flex items-center justify-between transition cursor-pointer ${
                     active
-                      ? 'bg-[#EEF2FF] border-[#4F46E5] text-[#4338CA]'
-                      : 'bg-white border-slate-200 text-slate-800 hover:border-indigo-300'
+                      ? 'bg-[#F97316]/15 border-[#F97316] text-[#FB923C]'
+                      : 'bg-[#181513] border-white/10 text-[#E7E5E4] hover:border-white/25'
                   }`}
                 >
-                  {active ? `✓ ${r}` : r}
+                  <span>{r}</span>
+                  {active && <Check className="w-4 h-4 shrink-0" />}
                 </button>
               );
             })}
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-600 mb-1.5">
+            <label className="block text-xs font-semibold text-[#A8A29E] mb-1.5">
               Optional Note
             </label>
             <textarea
@@ -115,14 +120,14 @@ export default function ReportIssueModal({ shop, open, onClose, onReported }) {
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Tell us what needs updating..."
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#4F46E5]"
+              className="w-full rounded-xl border border-white/15 bg-[#181513] px-3 py-2.5 text-sm text-[#FAF7F5] placeholder-[#78716C] focus:outline-none focus:border-[#F97316]"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-3 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white font-bold text-sm cursor-pointer disabled:opacity-60"
+            className="w-full py-3 rounded-xl bg-[#F97316] hover:bg-[#FB923C] text-[#110F0E] font-extrabold text-sm cursor-pointer disabled:opacity-60 transition"
           >
             {submitting ? 'Submitting…' : 'Submit Report to Admin'}
           </button>

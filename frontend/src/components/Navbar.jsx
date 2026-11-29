@@ -1,11 +1,17 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
+import {
+  Bell,
+  Bookmark,
+  Compass,
+  GraduationCap,
+  LogOut,
+  ShieldCheck,
+  Store,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 /**
- * Navbar — role-aware navigation bar with distinct visual identity per role.
- *   Student → Discover, Feed, My Saved Places (Indigo/Blue)
- *   Vendor  → Discover, Feed, Manage My Shop (Emerald green highlight)
- *   Admin   → Discover, Feed, Admin Panel (Red)
+ * Navbar — Unified Burnished Copper & Dark Espresso role-aware navigation bar.
  */
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -17,95 +23,103 @@ export default function Navbar() {
   }
 
   const linkClass = ({ isActive }) =>
-    `px-3 py-1.5 rounded-lg text-sm font-medium transition ${
+    `px-3.5 py-1.5 rounded-full text-[13px] font-semibold inline-flex items-center gap-1.5 transition ${
       isActive
-        ? 'bg-indigo-50 text-indigo-700 font-semibold'
-        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+        ? 'bg-[#FAF7F5] text-[#110F0E] font-bold'
+        : 'text-[#A8A29E] hover:text-[#FAF7F5] hover:bg-white/[0.06]'
     }`;
 
   const vendorLinkClass = ({ isActive }) =>
-    `px-3 py-1.5 rounded-lg text-sm font-semibold transition ${
+    `px-3.5 py-1.5 rounded-full text-[13px] font-bold inline-flex items-center gap-1.5 transition ${
       isActive
-        ? 'bg-emerald-600 text-white shadow-sm'
-        : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+        ? 'bg-[#F97316] text-[#110F0E] shadow-[0_4px_14px_rgba(249,115,22,0.3)]'
+        : 'bg-[#F97316]/15 text-[#FB923C] border border-[#F97316]/35 hover:bg-[#F97316]/25'
     }`;
 
   const roleBadge = {
-    STUDENT: 'bg-blue-100 text-blue-700',
-    VENDOR: 'bg-emerald-100 text-emerald-800',
-    ADMIN: 'bg-red-100 text-red-700',
+    STUDENT: { cls: 'bg-[#F97316]/15 text-[#FB923C] border-[#F97316]/30', Icon: GraduationCap, label: 'Student' },
+    VENDOR: { cls: 'bg-[#F97316]/15 text-[#FB923C] border-[#F97316]/30', Icon: Store, label: 'Vendor Studio' },
+    ADMIN: { cls: 'bg-rose-500/15 text-rose-300 border-rose-500/30', Icon: ShieldCheck, label: 'Admin' },
   };
 
-  const roleLabel = {
-    STUDENT: '🎓 Student',
-    VENDOR: '🏪 Shop Owner',
-    ADMIN: '🛡️ Admin',
+  const activeRole = roleBadge[user?.role] || {
+    cls: 'bg-white/10 text-[#FAF7F5] border-white/15',
+    Icon: GraduationCap,
+    label: user?.role || 'Member',
   };
+  const RoleIcon = activeRole.Icon;
 
   return (
-    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-gray-200">
-      <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <Link to="/" className="flex items-center gap-2">
-          <span
-            className={`w-8 h-8 rounded-xl text-white font-bold flex items-center justify-center text-sm shadow-sm ${
-              user?.role === 'VENDOR' ? 'bg-emerald-600' : 'bg-indigo-600'
-            }`}
-          >
+    <header className="sticky top-0 z-30 bg-[#0F0D0C]/85 backdrop-blur-md border-b border-white/[0.07]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-7 h-[72px] flex items-center justify-between gap-3">
+        <Link to="/" className="flex items-center gap-3 group">
+          <span className="w-9 h-9 rounded-[10px] bg-gradient-to-br from-[#F97316] to-[#EA580C] text-[#110F0E] font-extrabold flex items-center justify-center text-[13px] shadow-[0_4px_16px_rgba(249,115,22,0.3)] group-hover:scale-105 transition">
             NB
           </span>
-          <div>
-            <span className="text-lg font-bold text-gray-900 tracking-tight">NearBuzz</span>
-            <span className="hidden sm:inline-block ml-2 text-xs text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full font-medium">
-              Campus Radar
+          <div className="flex items-center gap-2.5">
+            <span className="font-brand text-[20px] font-bold text-[#FAF7F5] tracking-tight">
+              NearBuzz
             </span>
+            {user?.role === 'VENDOR' && (
+              <span className="hidden sm:inline-block text-[11px] text-[#FB923C] bg-[#F97316]/15 border border-[#F97316]/30 px-2.5 py-0.5 rounded-full font-bold">
+                Vendor Studio
+              </span>
+            )}
           </div>
         </Link>
 
-        <nav className="flex items-center gap-1 sm:gap-2">
+        <nav className="hidden sm:flex items-center gap-1 bg-white/[0.04] border border-white/[0.08] p-1 rounded-full">
           <NavLink to="/" end className={linkClass}>
-            🔍 Discover
+            <Compass className="w-3.5 h-3.5" />
+            <span>Discover</span>
           </NavLink>
           <NavLink to="/feed" className={linkClass}>
-            📢 Updates
+            <Bell className="w-3.5 h-3.5" />
+            <span>Updates</span>
           </NavLink>
 
           {user?.role === 'VENDOR' && (
             <NavLink to="/vendor" className={vendorLinkClass}>
-              🏪 My Shop
+              <Store className="w-3.5 h-3.5" />
+              <span>My Shop</span>
             </NavLink>
           )}
           {user?.role === 'STUDENT' && (
             <NavLink to="/dashboard" className={linkClass}>
-              🎓 My Places
+              <Bookmark className="w-3.5 h-3.5" />
+              <span>Saved</span>
             </NavLink>
           )}
           {user?.role === 'ADMIN' && (
             <NavLink to="/admin" className={linkClass}>
-              🛡️ Admin
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Admin</span>
             </NavLink>
           )}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3">
           {user ? (
             <>
-              <div className="hidden md:flex items-center gap-2 text-xs text-gray-600 bg-gray-100 px-3 py-1.5 rounded-full">
-                <span className="font-semibold text-gray-800">{user.name}</span>
-                <span className={`px-2 py-0.5 rounded-full font-semibold ${roleBadge[user.role] || 'bg-gray-100'}`}>
-                  {roleLabel[user.role] || user.role}
+              <div className="hidden md:flex items-center gap-2 text-xs text-[#FAF7F5] bg-white/[0.05] border border-white/10 px-3 py-1.5 rounded-full">
+                <RoleIcon className="w-3.5 h-3.5 text-[#FB923C]" />
+                <span className="font-semibold max-w-[120px] truncate">{user.name}</span>
+                <span className={`px-2 py-0.5 rounded-full border text-[10.5px] font-bold ${activeRole.cls}`}>
+                  {activeRole.label}
                 </span>
               </div>
               <button
                 onClick={handleLogout}
-                className="text-sm font-medium text-gray-600 hover:text-red-600 transition px-2.5 py-1.5 rounded-lg hover:bg-red-50 cursor-pointer"
+                className="text-xs sm:text-[13px] font-semibold text-[#A8A29E] hover:text-rose-400 transition px-3 py-1.5 rounded-full hover:bg-white/[0.05] inline-flex items-center gap-1.5 cursor-pointer"
               >
-                Sign Out
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Sign Out</span>
               </button>
             </>
           ) : (
             <Link
               to="/login"
-              className="bg-indigo-600 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-indigo-700 transition shadow-sm"
+              className="bg-[#F97316] hover:bg-[#FB923C] text-[#110F0E] text-xs sm:text-[13px] font-extrabold px-4 py-2 rounded-full transition shadow-[0_6px_20px_rgba(249,115,22,0.28)]"
             >
               Sign In
             </Link>

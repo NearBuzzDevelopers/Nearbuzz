@@ -1,4 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
+import {
+  AlertTriangle,
+  Check,
+  Clock,
+  Megaphone,
+  Trash2,
+  Zap,
+} from 'lucide-react';
 import api from '../../api/axios';
 import VoiceMicButton from './VoiceMicButton';
 import { UPDATE_TYPE_LABELS, formatTimeAgo } from '../../utils/constants';
@@ -18,11 +26,7 @@ const EXPIRY_OPTIONS = [
 ];
 
 /**
- * NoticeComposer — Shared Emerald Green announcement publisher for all 6 vendor portals.
- * Features:
- *   - 1-Tap Ready Message Templates
- *   - Shared VoiceMicButton (Web Speech API `en-IN` with graceful fallback)
- *   - Live posted notices feed with Delete button
+ * NoticeComposer — Shared Burnished Copper & Dark Espresso announcement publisher.
  */
 export default function NoticeComposer({
   businessId,
@@ -113,20 +117,22 @@ export default function NoticeComposer({
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-emerald-100 shadow-sm p-5 sm:p-6 space-y-5">
+    <div className="bg-[#181513] rounded-2xl border border-white/10 shadow-lg p-5 sm:p-6 space-y-5 text-[#FAF7F5]">
       <div>
-        <h2 className="text-lg sm:text-xl font-extrabold text-[#0F172A]">
-          📢 Post a Notice for Students
+        <h2 className="text-lg sm:text-xl font-bold text-[#FAF7F5] inline-flex items-center gap-2">
+          <Megaphone className="w-5 h-5 text-[#FB923C]" />
+          <span>Post a Notice for Students</span>
         </h2>
-        <p className="text-sm text-slate-600 mt-0.5">
-          Tap any ready-made message below or speak using the mic button.
+        <p className="text-sm text-[#A8A29E] mt-0.5">
+          Tap a quick template below or speak using the microphone button.
         </p>
       </div>
 
       {/* 1-Tap Ready Templates */}
-      <div className="space-y-2">
-        <p className="text-xs font-extrabold uppercase tracking-wider text-[#047857]">
-          ⚡ 1-Tap Ready Messages:
+      <div className="space-y-2.5">
+        <p className="text-xs font-bold uppercase tracking-wider text-[#FB923C] inline-flex items-center gap-1.5">
+          <Zap className="w-3.5 h-3.5" />
+          <span>1-Tap Ready Messages</span>
         </p>
         <div className="grid grid-cols-1 gap-2.5">
           {templates.map((tpl) => (
@@ -134,11 +140,11 @@ export default function NoticeComposer({
               key={tpl}
               type="button"
               onClick={() => applyTemplate(tpl)}
-              className="text-left p-3.5 rounded-xl bg-[#ECFDF5]/80 hover:bg-emerald-100 border border-emerald-200 text-sm font-bold text-[#0F172A] flex items-center justify-between gap-3 cursor-pointer transition"
+              className="text-left p-3.5 rounded-xl bg-[#14110F] hover:bg-[#1C1815] border border-white/10 hover:border-[#F97316]/50 text-sm font-semibold text-[#FAF7F5] flex items-center justify-between gap-3 cursor-pointer transition"
             >
               <span>&ldquo;{tpl}&rdquo;</span>
-              <span className="px-2.5 py-1 rounded-lg bg-white text-[#047857] text-xs font-extrabold border border-emerald-200 shrink-0">
-                Tap to Use
+              <span className="px-2.5 py-1 rounded-lg bg-[#F97316]/15 text-[#FB923C] text-xs font-bold border border-[#F97316]/30 shrink-0">
+                Use
               </span>
             </button>
           ))}
@@ -146,13 +152,15 @@ export default function NoticeComposer({
       </div>
 
       {feedback && (
-        <div className="p-3.5 rounded-xl bg-[#ECFDF5] border border-emerald-200 text-sm font-bold text-[#047857]">
-          ✅ {feedback}
+        <div className="p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-sm font-bold text-emerald-300 inline-flex items-center gap-2 w-full">
+          <Check className="w-4 h-4 shrink-0" />
+          <span>{feedback}</span>
         </div>
       )}
       {error && (
-        <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm font-semibold text-red-700">
-          ⚠️ {error}
+        <div className="p-3.5 rounded-xl bg-rose-950/60 border border-rose-500/35 text-sm font-semibold text-rose-200 inline-flex items-center gap-2 w-full">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span>{error}</span>
         </div>
       )}
 
@@ -162,7 +170,7 @@ export default function NoticeComposer({
           <select
             value={updateType}
             onChange={(e) => setUpdateType(e.target.value)}
-            className="min-h-[46px] px-3 py-2 border-2 border-slate-200 rounded-xl text-sm font-semibold bg-white focus:outline-none focus:border-[#059669]"
+            className="min-h-[44px] px-3 py-2 border border-white/15 rounded-xl text-sm font-semibold bg-[#14110F] text-[#FAF7F5] focus:outline-none focus:border-[#F97316]"
           >
             {Object.entries(UPDATE_TYPE_LABELS).map(([k, lbl]) => (
               <option key={k} value={k}>{lbl}</option>
@@ -172,7 +180,7 @@ export default function NoticeComposer({
           <select
             value={linkedOfferingId}
             onChange={(e) => setLinkedOfferingId(e.target.value)}
-            className="min-h-[46px] px-3 py-2 border-2 border-slate-200 rounded-xl text-sm font-semibold bg-white focus:outline-none focus:border-[#059669]"
+            className="min-h-[44px] px-3 py-2 border border-white/15 rounded-xl text-sm font-semibold bg-[#14110F] text-[#FAF7F5] focus:outline-none focus:border-[#F97316]"
           >
             <option value="">General shop notice</option>
             {offerings.map((o) => (
@@ -183,7 +191,7 @@ export default function NoticeComposer({
           <select
             value={expiresHours}
             onChange={(e) => setExpiresHours(e.target.value)}
-            className="min-h-[46px] px-3 py-2 border-2 border-slate-200 rounded-xl text-sm font-semibold bg-white focus:outline-none focus:border-[#059669]"
+            className="min-h-[44px] px-3 py-2 border border-white/15 rounded-xl text-sm font-semibold bg-[#14110F] text-[#FAF7F5] focus:outline-none focus:border-[#F97316]"
           >
             {EXPIRY_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -196,18 +204,20 @@ export default function NoticeComposer({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Short Headline (optional — auto-filled from your message)"
-          className="w-full min-h-[48px] px-4 py-2.5 border-2 border-slate-200 rounded-xl text-sm font-bold text-[#0F172A] bg-white focus:outline-none focus:border-[#059669]"
+          className="w-full min-h-[46px] px-4 py-2.5 border border-white/15 rounded-xl text-sm font-bold text-[#FAF7F5] placeholder-[#78716C] bg-[#14110F] focus:outline-none focus:border-[#F97316]"
         />
 
         <div className="space-y-2">
-          <label className="block text-sm font-bold text-[#0F172A]">Your Notice Message</label>
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#A8A29E]">
+            Notice Message
+          </label>
           <div className="flex flex-col sm:flex-row gap-2.5">
             <textarea
               rows={3}
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Type or speak your announcement..."
-              className="flex-1 p-4 rounded-xl bg-white border-2 border-slate-200 text-base text-[#0F172A] focus:outline-none focus:border-[#059669]"
+              className="flex-1 p-4 rounded-xl bg-[#14110F] border border-white/15 text-sm sm:text-base text-[#FAF7F5] placeholder-[#78716C] focus:outline-none focus:border-[#F97316]"
             />
             <VoiceMicButton
               ariaLabel="Speak to type notice"
@@ -226,44 +236,49 @@ export default function NoticeComposer({
         <button
           type="submit"
           disabled={publishing}
-          className="w-full sm:w-auto min-h-[52px] px-7 py-3 rounded-2xl bg-[#059669] hover:bg-[#047857] text-white font-extrabold text-base shadow-sm cursor-pointer disabled:opacity-50 transition"
+          className="w-full sm:w-auto min-h-[48px] px-7 py-2.5 rounded-full bg-[#F97316] hover:bg-[#FB923C] text-[#110F0E] font-extrabold text-sm inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 transition"
         >
-          {publishing ? 'Posting...' : '📢 Post Notice'}
+          <Megaphone className="w-4 h-4" />
+          <span>{publishing ? 'Posting...' : 'Post Notice'}</span>
         </button>
       </form>
 
       {/* Live Notices List */}
-      <div className="pt-4 border-t border-slate-100 space-y-3">
-        <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+      <div className="pt-4 border-t border-white/10 space-y-3">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-[#A8A29E]">
           Live Notices ({notices.length})
         </h3>
 
         {loading ? (
-          <div className="h-16 rounded-xl bg-slate-100 animate-pulse" />
+          <div className="h-16 rounded-xl bg-white/[0.05] animate-pulse" />
         ) : notices.length === 0 ? (
-          <p className="text-sm text-slate-500">No active notices posted yet.</p>
+          <p className="text-sm text-[#A8A29E]">No active notices posted yet.</p>
         ) : (
           notices.map((n) => (
             <div
               key={n.id}
-              className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-3"
+              className="p-4 rounded-2xl bg-[#14110F] border border-white/10 flex items-start justify-between gap-3"
             >
               <div>
-                <span className="inline-block text-[11px] font-extrabold uppercase tracking-wide text-[#047857]">
+                <span className="inline-block text-[11px] font-bold uppercase tracking-wide text-[#FB923C]">
                   {UPDATE_TYPE_LABELS[n.updateType] || n.updateType}
                 </span>
-                <p className="text-sm sm:text-base font-bold text-[#0F172A] mt-0.5">{n.title}</p>
+                <p className="text-sm sm:text-base font-bold text-[#FAF7F5] mt-0.5">{n.title}</p>
                 {n.content && n.content !== n.title && (
-                  <p className="text-xs sm:text-sm text-slate-600 mt-1">{n.content}</p>
+                  <p className="text-xs sm:text-sm text-[#D6D3D1] mt-1">{n.content}</p>
                 )}
-                <p className="text-xs text-slate-500 mt-1">🕒 {formatTimeAgo(n.createdAt)}</p>
+                <p className="text-xs text-[#A8A29E] mt-1.5 inline-flex items-center gap-1">
+                  <Clock className="w-3 h-3" />
+                  <span>{formatTimeAgo(n.createdAt)}</span>
+                </p>
               </div>
               <button
                 type="button"
                 onClick={() => handleDeleteNotice(n.id)}
-                className="min-h-[40px] px-3 py-1.5 rounded-xl bg-white hover:bg-red-50 hover:text-red-700 border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer shrink-0 transition"
+                className="min-h-[38px] px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-rose-500/20 hover:text-rose-300 border border-white/10 text-xs font-bold text-[#A8A29E] inline-flex items-center gap-1 cursor-pointer shrink-0 transition"
               >
-                Delete
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Delete</span>
               </button>
             </div>
           ))

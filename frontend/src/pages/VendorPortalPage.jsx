@@ -1,5 +1,21 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import {
+  Armchair,
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Building2,
+  Check,
+  Compass,
+  Eye,
+  FlaskConical,
+  MapPin,
+  Printer,
+  ShoppingBag,
+  Store,
+  Utensils,
+} from 'lucide-react';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import { useLocationContext } from '../context/LocationContext';
@@ -12,6 +28,12 @@ import BooksDashboard from '../components/vendor/dashboards/BooksDashboard';
 import KiranaDashboard from '../components/vendor/dashboards/KiranaDashboard';
 import LibraryDashboard from '../components/vendor/dashboards/LibraryDashboard';
 import { LocationPickerMap, StudentPreviewModal } from '../components/vendor';
+import {
+  CATEGORY_TO_BUSINESS_TYPE,
+  VENDOR_CATEGORY_CONFIG,
+  getBusinessType,
+  vendorDashboardPath,
+} from '../utils/constants';
 
 const VENDOR_DASHBOARD_MAP = {
   hostel: HostelDashboard,
@@ -21,18 +43,20 @@ const VENDOR_DASHBOARD_MAP = {
   kirana: KiranaDashboard,
   library: LibraryDashboard,
 };
-import {
-  CATEGORY_TO_BUSINESS_TYPE,
-  VENDOR_CATEGORY_CONFIG,
-  getBusinessType,
-  vendorDashboardPath,
-} from '../utils/constants';
+
+const CATEGORY_ICON_COMPONENTS = {
+  HOSTEL_PG: Building2,
+  MESS_TIFFIN: Utensils,
+  PRINTING: Printer,
+  BOOKS_STATIONERY: BookOpen,
+  KIRANA: ShoppingBag,
+  LIBRARY: Armchair,
+};
 
 const CATEGORY_KEYS = Object.keys(VENDOR_CATEGORY_CONFIG);
 
 /**
- * VendorPortalPage — Shop Owner portal with category-first onboarding and automatic
- * routing to `/vendor/{businessType}` (`hostel`, `mess`, `printing`, `books`, `kirana`, `library`).
+ * VendorPortalPage — Copper Noir Shop Owner Cockpit & 3-Step Category-First Onboarding.
  */
 export default function VendorPortalPage() {
   const { user, checkAuth } = useAuth();
@@ -80,7 +104,6 @@ export default function VendorPortalPage() {
     }
   }
 
-  // Sync detected GPS into onboarding if vendor hasn't manually pinned yet
   useEffect(() => {
     if (coords.source === 'gps' && !locationSource) {
       setBizLat(String(coords.lat));
@@ -105,7 +128,6 @@ export default function VendorPortalPage() {
     if (user) loadBusiness();
   }, [user, loadBusiness]);
 
-  // Automatically route returning shop owners to their exact `/vendor/{businessType}` dashboard
   useEffect(() => {
     if (loadingBiz || !myBusiness) return;
     const actualType = getBusinessType(myBusiness);
@@ -179,44 +201,57 @@ export default function VendorPortalPage() {
   const activeConfig = VENDOR_CATEGORY_CONFIG[bizCategory];
   const myCategoryConfig = myBusiness ? VENDOR_CATEGORY_CONFIG[myBusiness.category] : null;
   const myBusinessType = getBusinessType(myBusiness);
+  const HeroCatIcon = (myBusiness && CATEGORY_ICON_COMPONENTS[myBusiness.category]) || Store;
+  const ActiveStepIcon = CATEGORY_ICON_COMPONENTS[bizCategory] || Store;
 
   return (
-    <div className="min-h-screen bg-[#F4FBF7] text-[#0F172A]">
+    <div className="min-h-screen bg-copper-noir text-[#FAF7F5]">
       <Navbar />
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-        {/* Emerald Vendor Portal Header Strip */}
-        <section className="bg-white rounded-2xl shadow-sm border border-emerald-100 p-5 sm:p-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-[#ECFDF5] border border-emerald-200 flex items-center justify-center text-3xl shrink-0">
-                {myCategoryConfig?.icon || '🏪'}
+      <main className="max-w-6xl mx-auto px-4 sm:px-7 py-7 sm:py-9 space-y-7">
+        {/* Copper Noir Vendor Executive Header */}
+        <section className="bg-[#181513] rounded-[22px] border border-white/[0.09] shadow-[0_14px_36px_rgba(0,0,0,0.35)] p-5 sm:p-7">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="flex items-start sm:items-center gap-4">
+              <div className="w-14 h-14 rounded-2xl bg-[#F97316]/15 border border-[#F97316]/35 flex items-center justify-center text-[#FB923C] shrink-0">
+                <HeroCatIcon className="w-6 h-6" />
               </div>
               <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-xl font-extrabold text-[#0F172A]">
-                    {myBusiness ? myBusiness.name : user.name || 'Shop Owner'}
-                  </h1>
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#ECFDF5] text-[#047857] border border-emerald-200">
+                <div className="inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.08em] uppercase text-[#FB923C] mb-1">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34D399]" />
+                  <span>
                     {myBusiness
-                      ? `${myCategoryConfig?.title || myBusinessType} (${myBusinessType})`
-                      : 'New Shop Setup'}
+                      ? `${myCategoryConfig?.title || myBusinessType} Workspace`
+                      : 'New Merchant Setup'}
                   </span>
                 </div>
-                <p className="text-sm text-slate-600 mt-0.5">
-                  {myBusiness ? `📍 ${myBusiness.address}` : user.email}
+                <h1 className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-[#FAF7F5]">
+                  {myBusiness ? (
+                    <>
+                      {myBusiness.name}{' '}
+                      <em className="font-editorial italic font-normal text-[#FB923C]">
+                        Studio
+                      </em>
+                    </>
+                  ) : (
+                    user.name || 'Shop Owner'
+                  )}
+                </h1>
+                <p className="text-xs sm:text-sm text-[#A8A29E] mt-1 inline-flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-[#FB923C] shrink-0" />
+                  <span>{myBusiness ? myBusiness.address : user.email}</span>
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2.5 shrink-0">
               {myBusiness && (
                 <button
                   type="button"
                   onClick={() => setPreviewOpen(true)}
-                  className="min-h-[46px] px-4 py-2.5 rounded-2xl bg-[#059669] hover:bg-[#047857] text-white text-sm font-bold shadow-xs transition flex items-center gap-2 cursor-pointer"
+                  className="min-h-[44px] px-4 py-2 rounded-full bg-[#F97316] hover:bg-[#FB923C] text-[#110F0E] text-xs sm:text-sm font-extrabold shadow-[0_6px_20px_rgba(249,115,22,0.28)] inline-flex items-center gap-2 cursor-pointer transition"
                 >
-                  <span>👀</span>
+                  <Eye className="w-4 h-4" />
                   <span>Preview What Students See</span>
                 </button>
               )}
@@ -225,45 +260,49 @@ export default function VendorPortalPage() {
                   type="button"
                   disabled={resettingTestShop}
                   onClick={handleResetDevTestShop}
-                  className="min-h-[46px] px-4 py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-sm font-bold transition flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                  className="min-h-[44px] px-4 py-2 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60 transition"
                 >
-                  <span>🧪</span>
-                  <span>{resettingTestShop ? 'Resetting...' : 'Reset Test Shop (Try Another Service)'}</span>
+                  <FlaskConical className="w-3.5 h-3.5" />
+                  <span>{resettingTestShop ? 'Resetting...' : 'Reset Test Shop'}</span>
                 </button>
               )}
               <Link
                 to="/"
-                className="min-h-[46px] px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-sm font-bold text-slate-700 flex items-center transition"
+                className="min-h-[44px] px-4 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs sm:text-sm font-semibold text-[#FAF7F5] inline-flex items-center gap-1.5 transition"
               >
-                Browse Nearby
+                <Compass className="w-3.5 h-3.5 text-[#FB923C]" />
+                <span>Browse Nearby</span>
               </Link>
             </div>
           </div>
         </section>
 
         {loadingBiz ? (
-          <div className="h-44 bg-white rounded-2xl border border-emerald-100 animate-pulse" />
+          <div className="h-52 bg-[#181513] rounded-2xl border border-white/[0.08] animate-pulse" />
         ) : myBusiness ? (
           VENDOR_DASHBOARD_MAP[myBusinessType] ? (
             (() => {
               const ActiveDashboard = VENDOR_DASHBOARD_MAP[myBusinessType];
               return (
-                <ActiveDashboard
-                  business={myBusiness}
-                  onBusinessUpdated={setMyBusiness}
-                  previewOpen={previewOpen}
-                  onClosePreview={() => setPreviewOpen(false)}
-                />
+                <div className="vendor-copper-theme animate-fade-up">
+                  <ActiveDashboard
+                    business={myBusiness}
+                    onBusinessUpdated={setMyBusiness}
+                    previewOpen={previewOpen}
+                    onClosePreview={() => setPreviewOpen(false)}
+                  />
+                </div>
               );
             })()
           ) : (
-            <>
-              <div className="bg-white rounded-2xl border border-emerald-100 p-4 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
-                <span className="font-bold text-[#047857]">
-                  ✓ Routed to /vendor/{myBusinessType} — Shop Profile Active
+            <div className="vendor-copper-theme space-y-5 animate-fade-up">
+              <div className="bg-[#181513] rounded-2xl border border-white/10 p-4 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+                <span className="font-bold text-emerald-300 inline-flex items-center gap-1.5">
+                  <Check className="w-4 h-4" />
+                  <span>Routed to /vendor/{myBusinessType} — Shop Profile Active</span>
                 </span>
-                <span className="text-slate-600">
-                  Shared Emerald tools ready below: Weekly Hours, Notice Composer (Voice + Templates), GPS Pin &amp; Student Preview.
+                <span className="text-[#A8A29E]">
+                  Weekly Hours, Notice Composer (Voice + Templates), GPS Pin &amp; Student Preview.
                 </span>
               </div>
 
@@ -274,24 +313,24 @@ export default function VendorPortalPage() {
                 onClose={() => setPreviewOpen(false)}
                 business={myBusiness}
               >
-                <div className="bg-white rounded-2xl border border-indigo-100 p-5 text-center space-y-2">
-                  <p className="text-sm font-bold text-slate-800">
+                <div className="bg-[#181513] rounded-2xl border border-white/10 p-5 text-center space-y-2">
+                  <p className="text-sm font-bold text-[#FAF7F5]">
                     Live Student Page Preview for {myBusiness.name}
                   </p>
                   <Link
                     to={`/businesses/${myBusiness.id}`}
-                    className="inline-block px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-xs hover:bg-indigo-100"
+                    className="inline-block px-4 py-2 rounded-full bg-[#F97316] text-[#110F0E] font-bold text-xs"
                   >
                     Open Full Public Listing →
                   </Link>
                 </div>
               </StudentPreviewModal>
-            </>
+            </div>
           )
         ) : (
-          /* 3-STEP CATEGORY-FIRST VENDOR ONBOARDING */
-          <section className="bg-white rounded-2xl shadow-sm border border-emerald-100 p-6 sm:p-8">
-            <div className="flex items-center justify-center gap-2 mb-6 text-xs font-bold">
+          /* 3-STEP CATEGORY-FIRST COPPER NOIR ONBOARDING */
+          <section className="bg-[#181513] rounded-[24px] shadow-2xl border border-white/10 p-6 sm:p-8 animate-fade-up">
+            <div className="flex flex-wrap items-center justify-center gap-2.5 mb-8 text-xs font-bold">
               {[
                 { num: 1, label: '1. Business Type' },
                 { num: 2, label: '2. Shop Info' },
@@ -299,14 +338,16 @@ export default function VendorPortalPage() {
               ].map((s) => (
                 <span
                   key={s.num}
-                  className={`px-3.5 py-1.5 rounded-full ${step === s.num
-                    ? 'bg-[#059669] text-white'
-                    : step > s.num
-                      ? 'bg-[#ECFDF5] text-[#047857] border border-emerald-200'
-                      : 'bg-slate-100 text-slate-500'
-                    }`}
+                  className={`px-4 py-1.5 rounded-full inline-flex items-center gap-1.5 ${
+                    step === s.num
+                      ? 'bg-[#F97316] text-[#110F0E]'
+                      : step > s.num
+                      ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                      : 'bg-white/[0.05] text-[#A8A29E] border border-white/10'
+                  }`}
                 >
-                  {step > s.num ? `✓ ${s.label.slice(3)}` : s.label}
+                  {step > s.num && <Check className="w-3.5 h-3.5" />}
+                  <span>{step > s.num ? s.label.slice(3) : s.label}</span>
                 </span>
               ))}
             </div>
@@ -314,12 +355,15 @@ export default function VendorPortalPage() {
             {/* STEP 1: Pick 1 of the 6 business types */}
             {step === 1 && (
               <div>
-                <div className="text-center mb-6">
-                  <h2 className="text-2xl font-extrabold text-[#0F172A] mb-1">
-                    Which type of shop or service do you run?
+                <div className="text-center mb-7">
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[#FAF7F5] mb-1.5">
+                    Which type of shop do you{' '}
+                    <em className="font-editorial italic font-normal text-[#FB923C]">
+                      manage?
+                    </em>
                   </h2>
-                  <p className="text-sm text-slate-600">
-                    Choose once — every future login will automatically open your own dashboard.
+                  <p className="text-sm text-[#A8A29E]">
+                    Choose once — every future login opens your dedicated studio automatically.
                   </p>
                 </div>
 
@@ -327,23 +371,26 @@ export default function VendorPortalPage() {
                   {CATEGORY_KEYS.map((key) => {
                     const cfg = VENDOR_CATEGORY_CONFIG[key];
                     const slug = CATEGORY_TO_BUSINESS_TYPE[key];
+                    const CatIcon = CATEGORY_ICON_COMPONENTS[key] || Store;
                     return (
                       <button
                         key={key}
                         type="button"
                         onClick={() => selectCategory(key)}
-                        className="p-5 rounded-2xl border-2 border-slate-200 hover:border-[#059669] hover:bg-[#ECFDF5]/60 text-left transition cursor-pointer group"
+                        className="p-5 rounded-2xl border border-white/10 bg-[#14110F] hover:border-[#F97316]/60 hover:bg-[#1C1815] text-left transition cursor-pointer group"
                       >
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-3xl">{cfg.icon}</span>
-                          <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 group-hover:bg-emerald-100 group-hover:text-[#047857]">
+                        <div className="flex items-center justify-between mb-3">
+                          <div className="w-10 h-10 rounded-xl bg-[#F97316]/15 border border-[#F97316]/30 flex items-center justify-center text-[#FB923C]">
+                            <CatIcon className="w-5 h-5" />
+                          </div>
+                          <span className="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-white/[0.06] text-[#A8A29E] group-hover:bg-[#F97316]/20 group-hover:text-[#FB923C]">
                             {slug}
                           </span>
                         </div>
-                        <h3 className="text-base font-extrabold text-[#0F172A] group-hover:text-[#047857]">
+                        <h3 className="text-base font-bold text-[#FAF7F5] group-hover:text-[#FB923C]">
                           {cfg.title}
                         </h3>
-                        <p className="text-xs text-slate-500 mt-1">{cfg.subtitle}</p>
+                        <p className="text-xs text-[#A8A29E] mt-1">{cfg.subtitle}</p>
                       </button>
                     );
                   })}
@@ -362,15 +409,20 @@ export default function VendorPortalPage() {
               >
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-[#047857]">
-                      {activeConfig.icon} {activeConfig.title} ({CATEGORY_TO_BUSINESS_TYPE[bizCategory]})
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#FB923C] inline-flex items-center gap-1.5">
+                      <ActiveStepIcon className="w-3.5 h-3.5" />
+                      <span>
+                        {activeConfig.title} ({CATEGORY_TO_BUSINESS_TYPE[bizCategory]})
+                      </span>
                     </span>
-                    <h2 className="text-xl font-extrabold text-[#0F172A]">Tell students about your shop</h2>
+                    <h2 className="text-xl font-bold text-[#FAF7F5] mt-0.5">
+                      Tell students about your shop
+                    </h2>
                   </div>
                   <button
                     type="button"
                     onClick={() => setStep(1)}
-                    className="text-xs font-bold text-[#047857] hover:underline cursor-pointer"
+                    className="text-xs font-bold text-[#FB923C] hover:underline cursor-pointer"
                   >
                     Change Business Type
                   </button>
@@ -378,7 +430,7 @@ export default function VendorPortalPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-bold text-[#0F172A] mb-1">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#A8A29E] mb-1.5">
                       Shop / Business Name *
                     </label>
                     <input
@@ -387,11 +439,11 @@ export default function VendorPortalPage() {
                       onChange={(e) => setBizName(e.target.value)}
                       placeholder={activeConfig.namePlaceholder}
                       required
-                      className="w-full min-h-[48px] px-3.5 py-2.5 border-2 border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:border-[#059669]"
+                      className="w-full min-h-[46px] px-3.5 py-2.5 bg-[#14110F] border border-white/15 text-[#FAF7F5] placeholder-[#78716C] rounded-xl text-sm font-medium focus:outline-none focus:border-[#F97316]"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-bold text-[#0F172A] mb-1">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#A8A29E] mb-1.5">
                       Phone / WhatsApp Number
                     </label>
                     <input
@@ -399,19 +451,19 @@ export default function VendorPortalPage() {
                       value={bizPhone}
                       onChange={(e) => setBizPhone(e.target.value)}
                       placeholder="+91 98765 43210"
-                      className="w-full min-h-[48px] px-3.5 py-2.5 border-2 border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:border-[#059669]"
+                      className="w-full min-h-[46px] px-3.5 py-2.5 bg-[#14110F] border border-white/15 text-[#FAF7F5] placeholder-[#78716C] rounded-xl text-sm font-medium focus:outline-none focus:border-[#F97316]"
                     />
                   </div>
                 </div>
 
-                <div className="bg-[#ECFDF5]/60 border border-emerald-200 rounded-2xl p-4 space-y-3">
-                  <p className="text-xs font-extrabold uppercase tracking-wide text-[#047857]">
+                <div className="bg-[#14110F] border border-[#F97316]/25 rounded-2xl p-4 sm:p-5 space-y-3.5">
+                  <p className="text-xs font-bold uppercase tracking-wide text-[#FB923C]">
                     {activeConfig.title} Highlights
                   </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     {activeConfig.fields.map((field) => (
                       <div key={field.key}>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">
+                        <label className="block text-xs font-semibold text-[#D6D3D1] mb-1">
                           {field.label}
                         </label>
                         {field.type === 'select' ? (
@@ -420,7 +472,7 @@ export default function VendorPortalPage() {
                             onChange={(e) =>
                               setCategoryAnswers((prev) => ({ ...prev, [field.key]: e.target.value }))
                             }
-                            className="w-full min-h-[44px] px-3 py-2 border-2 border-slate-200 rounded-xl text-sm font-medium bg-white focus:outline-none focus:border-[#059669]"
+                            className="w-full min-h-[42px] px-3 py-2 border border-white/15 rounded-xl text-sm font-medium bg-[#181513] text-[#FAF7F5] focus:outline-none focus:border-[#F97316]"
                           >
                             {field.options.map((opt) => (
                               <option key={opt} value={opt}>{opt}</option>
@@ -434,7 +486,7 @@ export default function VendorPortalPage() {
                               setCategoryAnswers((prev) => ({ ...prev, [field.key]: e.target.value }))
                             }
                             placeholder={field.placeholder || ''}
-                            className="w-full min-h-[44px] px-3 py-2 border-2 border-slate-200 rounded-xl text-sm font-medium bg-white focus:outline-none focus:border-[#059669]"
+                            className="w-full min-h-[42px] px-3 py-2 border border-white/15 rounded-xl text-sm font-medium bg-[#181513] text-[#FAF7F5] placeholder-[#78716C] focus:outline-none focus:border-[#F97316]"
                           />
                         )}
                       </div>
@@ -443,7 +495,7 @@ export default function VendorPortalPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-bold text-[#0F172A] mb-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#A8A29E] mb-1.5">
                     Anything else students should know? (optional)
                   </label>
                   <input
@@ -451,7 +503,7 @@ export default function VendorPortalPage() {
                     value={bizNote}
                     onChange={(e) => setBizNote(e.target.value)}
                     placeholder={activeConfig.notePlaceholder}
-                    className="w-full min-h-[48px] px-3.5 py-2.5 border-2 border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:border-[#059669]"
+                    className="w-full min-h-[46px] px-3.5 py-2.5 bg-[#14110F] border border-white/15 text-[#FAF7F5] placeholder-[#78716C] rounded-xl text-sm font-medium focus:outline-none focus:border-[#F97316]"
                   />
                 </div>
 
@@ -459,41 +511,47 @@ export default function VendorPortalPage() {
                   <button
                     type="button"
                     onClick={() => setStep(1)}
-                    className="min-h-[46px] px-4 py-2.5 text-sm font-bold text-slate-600 hover:text-slate-900 cursor-pointer"
+                    className="min-h-[44px] px-4 py-2 text-sm font-semibold text-[#A8A29E] hover:text-[#FAF7F5] inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    ← Back
+                    <ArrowLeft className="w-4 h-4" />
+                    <span>Back</span>
                   </button>
                   <button
                     type="submit"
-                    className="min-h-[48px] px-6 py-3 bg-[#059669] hover:bg-[#047857] text-white rounded-2xl text-sm font-extrabold cursor-pointer transition"
+                    className="min-h-[46px] px-6 py-2.5 bg-[#F97316] hover:bg-[#FB923C] text-[#110F0E] rounded-full text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer transition"
                   >
-                    Next: Set Address &amp; Location →
+                    <span>Next: Set Address &amp; Location</span>
+                    <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
               </form>
             )}
 
-            {/* STEP 3: Address + Interactive Emerald Map Pin Picker */}
+            {/* STEP 3: Address + Interactive Map Pin Picker */}
             {step === 3 && (
               <form onSubmit={handleCreateBusiness} className="max-w-2xl mx-auto space-y-5">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-[#047857]">
-                      {activeConfig.icon} {bizName}
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#FB923C] inline-flex items-center gap-1.5">
+                      <ActiveStepIcon className="w-3.5 h-3.5" />
+                      <span>{bizName}</span>
                     </span>
-                    <h2 className="text-xl font-extrabold text-[#0F172A]">Where is your shop located?</h2>
+                    <h2 className="text-xl font-bold text-[#FAF7F5] mt-0.5">
+                      Where is your shop located?
+                    </h2>
                   </div>
                   <button
                     type="button"
                     onClick={() => setStep(2)}
-                    className="text-xs font-bold text-[#047857] hover:underline cursor-pointer"
+                    className="text-xs font-bold text-[#FB923C] hover:underline inline-flex items-center gap-1 cursor-pointer"
                   >
-                    ← Edit Shop Info
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <span>Edit Shop Info</span>
                   </button>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-bold text-[#0F172A] mb-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#A8A29E] mb-1.5">
                     Full Street Address &amp; Landmark *
                   </label>
                   <input
@@ -502,7 +560,7 @@ export default function VendorPortalPage() {
                     onChange={(e) => setBizAddress(e.target.value)}
                     placeholder={activeConfig.addressPlaceholder}
                     required
-                    className="w-full min-h-[48px] px-3.5 py-2.5 border-2 border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:border-[#059669]"
+                    className="w-full min-h-[46px] px-3.5 py-2.5 bg-[#14110F] border border-white/15 text-[#FAF7F5] placeholder-[#78716C] rounded-xl text-sm font-medium focus:outline-none focus:border-[#F97316]"
                   />
                 </div>
 
@@ -518,22 +576,24 @@ export default function VendorPortalPage() {
                   }}
                 />
 
-                {bizError && <p className="text-sm font-semibold text-red-600">{bizError}</p>}
+                {bizError && <p className="text-sm font-semibold text-rose-300">{bizError}</p>}
 
                 <div className="flex items-center justify-between pt-2">
                   <button
                     type="button"
                     onClick={() => setStep(2)}
-                    className="min-h-[46px] px-4 py-2.5 text-sm font-bold text-slate-600 hover:text-slate-900 cursor-pointer"
+                    className="min-h-[44px] px-4 py-2 text-sm font-semibold text-[#A8A29E] hover:text-[#FAF7F5] inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    ← Back
+                    <ArrowLeft className="w-4 h-4" />
+                    <span>Back</span>
                   </button>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="min-h-[50px] px-6 py-3 bg-[#059669] hover:bg-[#047857] text-white rounded-2xl text-sm font-extrabold cursor-pointer disabled:opacity-50 transition"
+                    className="min-h-[48px] px-6 py-3 bg-[#F97316] hover:bg-[#FB923C] text-[#110F0E] rounded-full text-sm font-extrabold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50 transition"
                   >
-                    {submitting ? 'Saving Your Shop...' : 'Save Shop & Open Dashboard →'}
+                    <span>{submitting ? 'Saving Your Shop...' : 'Save Shop & Open Dashboard'}</span>
+                    {!submitting && <ArrowRight className="w-4 h-4" />}
                   </button>
                 </div>
               </form>

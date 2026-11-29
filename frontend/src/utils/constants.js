@@ -248,6 +248,31 @@ export function getOsmEmbedUrl(lat, lng, delta = 0.004) {
   return `https://www.openstreetmap.org/export/embed.html?bbox=${minLng}%2C${minLat}%2C${maxLng}%2C${maxLat}&layer=mapnik&marker=${lat}%2C${lng}`;
 }
 
+export const CATEGORY_COVER_IMAGES = {
+  HOSTEL_PG: '/images/verticals/hostel.jpg',
+  MESS_TIFFIN: '/images/verticals/mess.jpg',
+  PRINTING: '/images/verticals/printing.jpg',
+  BOOKS_STATIONERY: '/images/verticals/books.jpg',
+  KIRANA: '/images/verticals/kirana.jpg',
+  LIBRARY: '/images/verticals/library.jpg',
+};
+
+export function resolveShopCoverUrl(shop) {
+  if (!shop) return CATEGORY_COVER_IMAGES.HOSTEL_PG;
+  const meta = shop.metadata || {};
+  const candidates = [
+    shop.coverPhotoUrl,
+    shop.primaryPhotoUrl,
+    Array.isArray(shop.photos) ? shop.photos[0]?.url || shop.photos[0] : null,
+    meta.coverPhotoUrl,
+    meta.todayMenu?.lunch?.photoUrl,
+    meta.todayMenu?.dinner?.photoUrl,
+    Array.isArray(meta.photos) ? meta.photos[0] : null,
+  ];
+  const realUrl = candidates.find((u) => typeof u === 'string' && u.trim().length > 0);
+  return realUrl || CATEGORY_COVER_IMAGES[shop.category] || CATEGORY_COVER_IMAGES.HOSTEL_PG;
+}
+
 export function getWhatsAppUrl(phoneOrWhatsapp, businessName, specificItem = '') {
   const digits = String(phoneOrWhatsapp || '').replace(/[^\d]/g, '');
   if (!digits) return null;

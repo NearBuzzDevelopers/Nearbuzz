@@ -1,10 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
+import { AlertTriangle, Check, Clock, Copy } from 'lucide-react';
 import api from '../../api/axios';
 import { DAY_NAMES } from '../../utils/constants';
 
-/**
- * Display Monday–Sunday cleanly while preserving backend dayOfWeek indices (0=Sun .. 6=Sat).
- */
 const ORDERED_DAY_INDICES = [1, 2, 3, 4, 5, 6, 0];
 
 function buildDefaultSchedule() {
@@ -17,9 +15,7 @@ function buildDefaultSchedule() {
 }
 
 /**
- * WeeklyOpeningHoursEditor — Shared Emerald Green weekly schedule editor.
- * Includes the 1-tap "Copy Monday to All Days" shortcut for non-tech shopkeepers
- * and saves directly to PUT /api/v1/businesses/{businessId}/hours.
+ * WeeklyOpeningHoursEditor — Burnished Copper & Dark Espresso weekly schedule editor.
  */
 export default function WeeklyOpeningHoursEditor({
   businessId,
@@ -127,20 +123,21 @@ export default function WeeklyOpeningHoursEditor({
   }
 
   if (loading) {
-    return <div className="h-64 rounded-2xl bg-white border border-emerald-100 animate-pulse" />;
+    return <div className="h-64 rounded-2xl bg-[#181513] border border-white/10 animate-pulse" />;
   }
 
   return (
     <form
       onSubmit={handleSaveHours}
-      className="bg-white rounded-2xl border border-emerald-100 shadow-sm p-5 sm:p-6 space-y-5"
+      className="bg-[#181513] rounded-2xl border border-white/10 shadow-lg p-5 sm:p-6 space-y-5 text-[#FAF7F5]"
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg sm:text-xl font-extrabold text-[#0F172A]">
-            🕒 Weekly Opening Hours
+          <h2 className="text-lg sm:text-xl font-bold text-[#FAF7F5] inline-flex items-center gap-2">
+            <Clock className="w-5 h-5 text-[#FB923C]" />
+            <span>Weekly Opening Hours</span>
           </h2>
-          <p className="text-sm text-slate-600 mt-0.5">
+          <p className="text-sm text-[#A8A29E] mt-0.5">
             Set when your shop is open so students know before walking over.
           </p>
         </div>
@@ -148,20 +145,23 @@ export default function WeeklyOpeningHoursEditor({
         <button
           type="button"
           onClick={handleCopyMondayToAll}
-          className="min-h-[46px] px-4 py-2.5 rounded-xl bg-[#ECFDF5] hover:bg-emerald-100 text-[#047857] border border-emerald-200 font-bold text-sm cursor-pointer transition shrink-0"
+          className="min-h-[44px] px-4 py-2 rounded-full bg-[#F97316]/15 hover:bg-[#F97316]/25 text-[#FB923C] border border-[#F97316]/35 font-bold text-xs sm:text-sm inline-flex items-center gap-1.5 cursor-pointer transition shrink-0"
         >
-          📋 Copy Monday to All Days
+          <Copy className="w-3.5 h-3.5" />
+          <span>Copy Monday to All Days</span>
         </button>
       </div>
 
       {feedback && (
-        <div className="p-3.5 rounded-xl bg-[#ECFDF5] border border-emerald-200 text-sm font-bold text-[#047857]">
-          ✅ {feedback}
+        <div className="p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-sm font-bold text-emerald-300 inline-flex items-center gap-2 w-full">
+          <Check className="w-4 h-4 shrink-0" />
+          <span>{feedback}</span>
         </div>
       )}
       {error && (
-        <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm font-semibold text-red-700">
-          ⚠️ {error}
+        <div className="p-3.5 rounded-xl bg-rose-950/60 border border-rose-500/35 text-sm font-semibold text-rose-200 inline-flex items-center gap-2 w-full">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span>{error}</span>
         </div>
       )}
 
@@ -174,24 +174,26 @@ export default function WeeklyOpeningHoursEditor({
           return (
             <div
               key={dayIdx}
-              className={`p-3.5 sm:p-4 rounded-2xl border-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition ${
-                isOpen ? 'border-emerald-100 bg-white' : 'border-slate-200 bg-slate-50'
+              className={`p-3.5 sm:p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition ${
+                isOpen
+                  ? 'border-white/12 bg-[#14110F]'
+                  : 'border-white/[0.06] bg-[#110F0E] opacity-70'
               }`}
             >
               <div className="flex items-center justify-between sm:justify-start gap-4 min-w-[200px]">
-                <span className="font-extrabold text-base text-[#0F172A] w-28">
+                <span className="font-bold text-base text-[#FAF7F5] w-28">
                   {DAY_NAMES[dayIdx]}
                 </span>
                 <button
                   type="button"
                   onClick={() => toggleDayOpen(dayIdx)}
-                  className={`min-h-[40px] px-4 py-1.5 rounded-full font-bold text-xs sm:text-sm cursor-pointer transition ${
+                  className={`min-h-[38px] px-4 py-1.5 rounded-full font-bold text-xs cursor-pointer transition ${
                     isOpen
-                      ? 'bg-[#059669] text-white shadow-2xs'
-                      : 'bg-slate-200 text-slate-700 hover:bg-slate-300'
+                      ? 'bg-[#F97316] text-[#110F0E]'
+                      : 'bg-white/10 text-[#A8A29E] hover:bg-white/20'
                   }`}
                 >
-                  {isOpen ? '✓ Open' : 'Closed'}
+                  {isOpen ? 'Open' : 'Closed'}
                 </button>
               </div>
 
@@ -202,19 +204,19 @@ export default function WeeklyOpeningHoursEditor({
                     value={entry.opensAt}
                     onChange={(e) => updateDayTime(dayIdx, 'opensAt', e.target.value)}
                     aria-label={`${DAY_NAMES[dayIdx]} opening time`}
-                    className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 border-2 border-slate-200 font-bold text-sm text-[#0F172A] focus:outline-none focus:border-[#059669]"
+                    className="min-h-[42px] px-3 py-2 rounded-xl bg-[#181513] border border-white/15 font-bold text-sm text-[#FAF7F5] focus:outline-none focus:border-[#F97316]"
                   />
-                  <span className="text-sm font-bold text-slate-400">to</span>
+                  <span className="text-sm font-bold text-[#78716C]">to</span>
                   <input
                     type="time"
                     value={entry.closesAt}
                     onChange={(e) => updateDayTime(dayIdx, 'closesAt', e.target.value)}
                     aria-label={`${DAY_NAMES[dayIdx]} closing time`}
-                    className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 border-2 border-slate-200 font-bold text-sm text-[#0F172A] focus:outline-none focus:border-[#059669]"
+                    className="min-h-[42px] px-3 py-2 rounded-xl bg-[#181513] border border-white/15 font-bold text-sm text-[#FAF7F5] focus:outline-none focus:border-[#F97316]"
                   />
                 </div>
               ) : (
-                <span className="text-sm font-semibold text-slate-400">
+                <span className="text-sm font-medium text-[#78716C]">
                   Shop closed on {DAY_NAMES[dayIdx]}
                 </span>
               )}
@@ -226,9 +228,10 @@ export default function WeeklyOpeningHoursEditor({
       <button
         type="submit"
         disabled={saving}
-        className="w-full sm:w-auto min-h-[52px] px-7 py-3 rounded-2xl bg-[#059669] hover:bg-[#047857] text-white font-extrabold text-base shadow-sm cursor-pointer disabled:opacity-50 transition"
+        className="w-full sm:w-auto min-h-[48px] px-7 py-2.5 rounded-full bg-[#F97316] hover:bg-[#FB923C] text-[#110F0E] font-extrabold text-sm inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 transition"
       >
-        {saving ? 'Saving Hours...' : '✓ Save Weekly Opening Hours'}
+        <Check className="w-4 h-4" />
+        <span>{saving ? 'Saving Hours...' : 'Save Weekly Opening Hours'}</span>
       </button>
     </form>
   );

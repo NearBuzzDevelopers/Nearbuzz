@@ -283,17 +283,17 @@ export default function ExplorePage({ initialTab = 'discover' }) {
     updatesFilter === 'following' ? followingUpdates : allUpdates;
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col">
+    <div className="min-h-screen bg-copper-noir text-[#FAF7F5] flex flex-col">
       {/* Floating Toast */}
       {toast && (
         <div
           role="status"
-          className={`fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[80] px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold text-white ${
+          className={`fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[80] px-4 py-3 rounded-2xl shadow-2xl border text-xs sm:text-sm font-bold ${
             toast.variant === 'error'
-              ? 'bg-red-600'
+              ? 'bg-red-950/95 border-red-500/40 text-red-200'
               : toast.variant === 'info'
-              ? 'bg-slate-900'
-              : 'bg-[#065F46]'
+              ? 'bg-[#1C1917]/95 border-white/15 text-[#FAF7F5]'
+              : 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200'
           }`}
         >
           {toast.message}
@@ -310,14 +310,14 @@ export default function ExplorePage({ initialTab = 'discover' }) {
 
       {/* Vendor Quick-Jump Banner */}
       {user?.role === 'VENDOR' && (
-        <div className="bg-[#047857] text-white border-b border-emerald-800">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="bg-emerald-950/80 border-b border-emerald-500/25 text-emerald-100">
+          <div className="max-w-6xl mx-auto px-4 sm:px-7 py-2.5 flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs sm:text-sm font-medium">
-              🏪 Signed in as a <strong className="font-bold">Shop Owner</strong> — manage your rooms, daily menus, stock &amp; timings anytime.
+              Signed in as a <strong className="font-bold text-white">Shop Owner</strong> — manage your rooms, daily menus, stock &amp; timings anytime.
             </p>
             <Link
               to="/vendor"
-              className="px-3.5 py-1.5 rounded-xl bg-white text-[#047857] text-xs font-extrabold hover:bg-emerald-50 transition shrink-0"
+              className="px-3.5 py-1.5 rounded-full bg-emerald-400 text-[#052019] text-xs font-extrabold hover:bg-emerald-300 transition shrink-0"
             >
               Open My Shop Portal →
             </Link>

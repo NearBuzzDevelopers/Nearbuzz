@@ -1,15 +1,23 @@
 import { useState, useMemo } from 'react';
 import {
+  Bell,
+  BellOff,
+  Bookmark,
+  MessageCircle,
+  Phone,
+  Plus,
+  Trash2,
+} from 'lucide-react';
+import {
   CATEGORIES,
-  CATEGORY_EMOJI,
   CATEGORY_LABELS,
   formatDistance,
   getWhatsAppUrl,
+  resolveShopCoverUrl,
 } from '../../utils/constants';
 
 /**
- * Tab 3 — Saved & Following Hub acting as a 1-tap campus speed-dial.
- * Reads saved bookmarks from PostgreSQL (`/api/v1/bookmarks/my`) and follow alerts from `/api/v1/follows/my`.
+ * Tab 3 — Dark Luxury Saved & Following Hub acting as a 1-tap campus speed-dial.
  */
 export default function StudentSavedView({
   savedBookmarks,
@@ -56,45 +64,51 @@ export default function StudentSavedView({
   }, [enrichedSaved, filter, followedIds]);
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-24 md:pb-12 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="max-w-6xl mx-auto px-4 sm:px-7 py-8 sm:py-10 pb-24 md:pb-14 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight">
-            Saved &amp; Following
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#FAF7F5] tracking-tight">
+            Saved &amp;{' '}
+            <em className="font-editorial italic font-normal text-[#FB923C]">
+              Speed-Dial
+            </em>
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Your daily campus speed-dial for regular tiffin, hostels, libraries &amp; shops
+          <p className="text-xs sm:text-sm text-[#A8A29E] mt-1">
+            Your daily campus shortlist for hostels, mess plans, libraries &amp; shops
           </p>
         </div>
         <button
           type="button"
           onClick={onExplore}
-          className="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:border-[#C7D2FE] hover:text-[#4F46E5] text-xs sm:text-sm font-bold cursor-pointer"
+          className="px-4 py-2 rounded-full border border-white/15 bg-white/[0.05] hover:border-[#F97316]/50 hover:text-[#FB923C] text-[#FAF7F5] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer transition"
         >
-          + Find More Shops
+          <Plus className="w-4 h-4" />
+          <span>Find More Shops</span>
         </button>
       </div>
 
       {!user ? (
-        <div className="bg-white rounded-2xl border border-dashed border-[#C7D2FE] p-10 text-center space-y-3">
-          <div className="text-4xl">🔖</div>
-          <h2 className="text-lg font-extrabold text-[#0F172A]">
+        <div className="bg-[#181513] rounded-2xl border border-dashed border-white/15 p-12 text-center space-y-3.5">
+          <div className="w-12 h-12 mx-auto rounded-2xl bg-[#F97316]/15 border border-[#F97316]/30 flex items-center justify-center text-[#FB923C]">
+            <Bookmark className="w-5 h-5" />
+          </div>
+          <h2 className="text-lg font-bold text-[#FAF7F5]">
             Sign in to save your favorite campus places
           </h2>
-          <p className="text-sm text-slate-500 max-w-md mx-auto">
+          <p className="text-sm text-[#A8A29E] max-w-md mx-auto">
             Bookmark hostels, messes, and libraries so your 1-tap Call &amp; WhatsApp speed-dial syncs across devices.
           </p>
           <button
             type="button"
             onClick={onGoToLogin}
-            className="px-5 py-2.5 rounded-xl bg-[#4F46E5] text-white text-sm font-bold cursor-pointer"
+            className="px-5 py-2.5 rounded-full bg-[#F97316] hover:bg-[#FB923C] text-[#110F0E] text-sm font-bold cursor-pointer transition"
           >
-            Sign In
+            Student Sign In
           </button>
         </div>
       ) : (
         <>
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <div className="flex items-center gap-5 overflow-x-auto no-scrollbar border-b border-white/[0.08] pb-1">
             {filterPills.map((fp) => {
               const label = CATEGORY_LABELS[fp] || fp;
               const active = filter === fp;
@@ -103,10 +117,10 @@ export default function StudentSavedView({
                   key={fp}
                   type="button"
                   onClick={() => setFilter(fp)}
-                  className={`px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold border whitespace-nowrap transition cursor-pointer ${
+                  className={`py-2 text-xs sm:text-sm font-semibold whitespace-nowrap border-b-2 transition cursor-pointer ${
                     active
-                      ? 'bg-[#4F46E5] border-[#4F46E5] text-white shadow-xs'
-                      : 'bg-white border-slate-200 text-slate-600 hover:border-indigo-300'
+                      ? 'text-[#FB923C] border-[#F97316]'
+                      : 'text-[#A8A29E] border-transparent hover:text-[#FAF7F5]'
                   }`}
                 >
                   {label}
@@ -116,74 +130,81 @@ export default function StudentSavedView({
           </div>
 
           {visibleShops.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-dashed border-[#C7D2FE] p-10 text-center space-y-3">
-              <div className="text-4xl">🔖</div>
-              <h2 className="text-lg font-extrabold text-[#0F172A]">
+            <div className="bg-[#181513] rounded-2xl border border-dashed border-white/15 p-12 text-center space-y-3.5">
+              <div className="w-12 h-12 mx-auto rounded-2xl bg-[#F97316]/15 border border-[#F97316]/30 flex items-center justify-center text-[#FB923C]">
+                <Bookmark className="w-5 h-5" />
+              </div>
+              <h2 className="text-lg font-bold text-[#FAF7F5]">
                 No saved shops here yet
               </h2>
-              <p className="text-sm text-slate-500 max-w-md mx-auto">
-                Tap the bookmark icon on any shop card to keep it handy for 1-tap calls and WhatsApp.
+              <p className="text-sm text-[#A8A29E] max-w-md mx-auto">
+                Tap the bookmark icon on any card to keep it handy for 1-tap calls and WhatsApp.
               </p>
               <button
                 type="button"
                 onClick={onExplore}
-                className="px-5 py-2.5 rounded-xl bg-[#4F46E5] text-white text-sm font-bold cursor-pointer"
+                className="px-5 py-2.5 rounded-full bg-[#F97316] hover:bg-[#FB923C] text-[#110F0E] text-sm font-bold cursor-pointer transition"
               >
                 Explore Nearby Services
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-up">
               {visibleShops.map((shop) => {
-                const emoji = CATEGORY_EMOJI[shop.category] || '📍';
                 const isFollowing = followedIds.has(shop.id);
-                const waUrl = getWhatsAppUrl(
-                  shop.whatsapp || shop.phone,
-                  shop.name
-                );
+                const waUrl = getWhatsAppUrl(shop.whatsapp || shop.phone, shop.name);
+                const coverUrl = resolveShopCoverUrl(shop);
 
                 return (
                   <article
                     key={shop.id}
-                    className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col justify-between gap-3"
+                    className="bg-[#181513] border border-white/[0.09] hover:border-[#F97316]/40 rounded-[20px] p-4 sm:p-5 shadow-[0_10px_28px_rgba(0,0,0,0.28)] flex flex-col justify-between gap-4 transition"
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="space-y-1.5 min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EEF2FF] text-[#4F46E5]">
-                            {emoji} {CATEGORY_LABELS[shop.category] || shop.category}
+                    <div className="flex items-start gap-4">
+                      <img
+                        src={coverUrl}
+                        alt={shop.name}
+                        className="w-20 h-20 rounded-xl object-cover shrink-0 border border-white/10"
+                      />
+                      <div className="flex-1 min-w-0 space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F97316]/15 text-[#FB923C] border border-[#F97316]/25">
+                            {CATEGORY_LABELS[shop.category] || shop.category}
                           </span>
                           {shop.distanceMeters != null && (
-                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">
+                            <span className="text-[11px] font-semibold text-[#A8A29E] tabular-nums">
                               {formatDistance(shop.distanceMeters)}
                             </span>
                           )}
                         </div>
-                        <h3 className="text-base sm:text-[17px] font-extrabold text-[#0F172A] truncate">
-                          {shop.name}
-                        </h3>
-                        <p className="text-xs text-slate-500 truncate">{shop.address}</p>
+                        <div className="flex items-baseline justify-between gap-2">
+                          <h3 className="text-base font-bold text-[#FAF7F5] truncate">
+                            {shop.name}
+                          </h3>
+                          {shop.priceText && (
+                            <span className="text-sm font-extrabold text-[#FB923C] whitespace-nowrap tabular-nums">
+                              {shop.priceText}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-[#A8A29E] truncate">{shop.address}</p>
                         {shop.liveStatus && (
-                          <span className="inline-block px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
-                            ● {shop.liveStatus}
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                            <span>{shop.liveStatus}</span>
                           </span>
                         )}
                       </div>
-
-                      {shop.priceText && (
-                        <span className="text-sm font-extrabold text-[#4F46E5] whitespace-nowrap">
-                          {shop.priceText}
-                        </span>
-                      )}
                     </div>
 
-                    <div className="pt-3 border-t border-slate-100 flex flex-wrap gap-2">
+                    <div className="pt-3.5 border-t border-white/[0.07] flex flex-wrap gap-2">
                       {shop.phone && (
                         <a
                           href={`tel:${shop.phone}`}
-                          className="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 text-xs font-bold text-slate-800"
+                          className="px-3 py-2 rounded-xl border border-white/15 bg-white/[0.05] hover:bg-white/10 text-xs font-bold text-[#FAF7F5] inline-flex items-center gap-1.5 transition"
                         >
-                          📞 Call
+                          <Phone className="w-3.5 h-3.5 text-[#FB923C]" />
+                          <span>Call</span>
                         </a>
                       )}
                       {waUrl && (
@@ -191,35 +212,39 @@ export default function StudentSavedView({
                           href={waUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
+                          className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5 transition"
                         >
-                          💬 WhatsApp
+                          <MessageCircle className="w-3.5 h-3.5" />
+                          <span>WhatsApp</span>
                         </a>
                       )}
                       <button
                         type="button"
                         onClick={() => onOpenDetail(shop)}
-                        className="px-3.5 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs font-bold cursor-pointer"
+                        className="px-3.5 py-2 rounded-xl bg-[#F97316] hover:bg-[#FB923C] text-[#110F0E] text-xs font-extrabold cursor-pointer transition"
                       >
                         See Prices
                       </button>
                       <button
                         type="button"
                         onClick={() => onToggleFollow(shop)}
-                        className={`px-3 py-2 rounded-full border text-xs font-bold cursor-pointer ${
+                        className={`px-3 py-2 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition ${
                           isFollowing
-                            ? 'bg-[#EEF2FF] border-[#4F46E5] text-[#4F46E5]'
-                            : 'bg-white border-slate-200 text-slate-600'
+                            ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                            : 'bg-white/[0.04] border-white/10 text-[#A8A29E] hover:text-[#FAF7F5]'
                         }`}
                       >
-                        {isFollowing ? '🔔 Updates On' : '🔕 Updates Off'}
+                        {isFollowing ? <Bell className="w-3.5 h-3.5" /> : <BellOff className="w-3.5 h-3.5" />}
+                        <span>{isFollowing ? 'Updates On' : 'Muted'}</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => onToggleSave(shop)}
-                        className="px-3 py-2 rounded-full border border-red-200 text-red-600 text-xs font-bold hover:bg-red-50 cursor-pointer"
+                        aria-label="Remove bookmark"
+                        className="ml-auto px-3 py-2 rounded-xl border border-rose-500/30 text-rose-300 text-xs font-semibold hover:bg-rose-500/15 inline-flex items-center gap-1 cursor-pointer transition"
                       >
-                        Remove
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Remove</span>
                       </button>
                     </div>
                   </article>

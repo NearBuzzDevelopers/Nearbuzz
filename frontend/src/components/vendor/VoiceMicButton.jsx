@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
+import { Mic, MicOff } from 'lucide-react';
 
 /**
- * VoiceMicButton — Reusable Emerald Green Voice-to-Text microphone button
+ * VoiceMicButton — Reusable Burnished Copper Voice-to-Text microphone button
  * using Web Speech API (en-IN) with pulsing animation and graceful fallback.
  */
 export default function VoiceMicButton({
@@ -80,13 +81,13 @@ export default function VoiceMicButton({
       onClick={handleClick}
       aria-label={ariaLabel}
       title="Speak to type"
-      className={`min-h-[52px] rounded-xl border-2 font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer transition ${
+      className={`min-h-[52px] rounded-xl border font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition ${
         listening
-          ? 'bg-red-600 border-red-600 text-white mic-pulse'
-          : 'bg-[#ECFDF5] hover:bg-emerald-100 border-emerald-300 text-[#047857]'
+          ? 'bg-rose-600 border-rose-500 text-white mic-pulse'
+          : 'bg-[#F97316]/15 hover:bg-[#F97316]/25 border-[#F97316]/45 text-[#FB923C]'
       } ${compact ? 'min-w-[52px] px-3.5' : 'px-4'} ${className}`}
     >
-      <span className="text-lg">🎙️</span>
+      {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
       <span className={compact ? 'hidden sm:inline' : ''}>
         {listening ? 'Listening...' : 'Speak'}
       </span>
