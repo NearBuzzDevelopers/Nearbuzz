@@ -6,6 +6,7 @@ import com.studentseva.businesses.dto.AddBusinessPhotoRequest;
 import com.studentseva.businesses.dto.BusinessPhotoResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -97,10 +98,11 @@ public class MediaUploadService {
         }
 
         // 4. Persist metadata; clean up stored object if database write fails
+        String publicUrl = resolvePublicUrl(stored.publicUrl());
         try {
             return photoService.addPhoto(
                     businessId,
-                    new AddBusinessPhotoRequest(stored.storageKey(), stored.publicUrl(), caption, sortOrder),
+                    new AddBusinessPhotoRequest(stored.storageKey(), publicUrl, caption, sortOrder),
                     userEmail
             );
         } catch (RuntimeException ex) {
@@ -115,6 +117,20 @@ public class MediaUploadService {
 
     public String getActiveStorageBackend() {
         return storageService.getBackendName();
+    }
+
+    private static String resolvePublicUrl(String publicUrl) {
+        if (publicUrl == null || !publicUrl.startsWith("/")) {
+            return publicUrl;
+        }
+        try {
+            return ServletUriComponentsBuilder.fromCurrentContextPath()
+                    .path(publicUrl)
+                    .toUriString();
+        } catch (IllegalStateException ex) {
+            // Non-request context (e.g., unit test)
+            return publicUrl;
+        }
     }
 
     private static String inferExtensionFromFilename(String filename) {

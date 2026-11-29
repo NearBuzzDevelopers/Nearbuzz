@@ -28,7 +28,7 @@ public class MediaUploadController {
     }
 
     @PostMapping(value = "/businesses/{businessId}/photos/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Operation(summary = "Upload an image file (JPEG/PNG/WEBP, max 5MB) to a business gallery (owner only)")
+    @Operation(summary = "Upload an image file (JPEG/PNG/WEBP/HEIC, max 15MB) to a business gallery (owner only)")
     public ResponseEntity<BusinessPhotoResponse> uploadBusinessPhoto(
             @PathVariable UUID businessId,
             @RequestParam("file") MultipartFile file,

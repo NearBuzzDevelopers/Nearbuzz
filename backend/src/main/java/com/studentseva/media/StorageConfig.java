@@ -15,6 +15,7 @@ import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.S3Configuration;
 
 import java.net.URI;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 
 /**
@@ -25,6 +26,7 @@ import java.nio.file.Paths;
 public class StorageConfig implements WebMvcConfigurer {
 
     private static final Logger log = LoggerFactory.getLogger(StorageConfig.class);
+    private Path localUploadDir = Paths.get("uploads").toAbsolutePath().normalize();
 
     @Bean
     public StorageService storageService(R2Properties r2) {
@@ -46,13 +48,15 @@ public class StorageConfig implements WebMvcConfigurer {
             return new CloudflareR2StorageService(s3Client, r2);
         }
 
-        log.info("Cloudflare R2 credentials not configured; using LocalDevStorageService (./uploads)");
-        return new LocalDevStorageService();
+        LocalDevStorageService local = new LocalDevStorageService();
+        this.localUploadDir = local.getRootDir();
+        log.info("Cloudflare R2 credentials not configured; using LocalDevStorageService ({})", this.localUploadDir);
+        return local;
     }
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        String uploadUri = Paths.get("uploads").toAbsolutePath().normalize().toUri().toString();
+        String uploadUri = localUploadDir.toUri().toString();
         registry.addResourceHandler("/uploads/**")
                 .addResourceLocations(uploadUri);
     }

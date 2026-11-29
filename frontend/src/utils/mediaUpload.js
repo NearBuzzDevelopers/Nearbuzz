@@ -100,6 +100,14 @@ export async function prepareImageForUpload(file) {
   }
 }
 
+export function resolveMediaUrl(url) {
+  if (!url || typeof url !== 'string') return url;
+  if (url.startsWith('/uploads/') && import.meta.env.VITE_API_URL) {
+    return `${import.meta.env.VITE_API_URL.replace(/\/+$/, '')}${url}`;
+  }
+  return url;
+}
+
 /**
  * Compresses (when helpful) and uploads an image to `/businesses/{businessId}/photos/upload`.
  * Returns `{ id, publicUrl, caption, sortOrder, createdAt }`.
@@ -112,5 +120,8 @@ export async function uploadBusinessPhoto(businessId, file, caption) {
     formData.append('caption', caption);
   }
   const res = await api.post(`/businesses/${businessId}/photos/upload`, formData);
-  return res.data;
+  return {
+    ...res.data,
+    publicUrl: resolveMediaUrl(res.data?.publicUrl),
+  };
 }

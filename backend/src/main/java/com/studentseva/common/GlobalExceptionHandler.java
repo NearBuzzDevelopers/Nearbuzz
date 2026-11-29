@@ -4,6 +4,7 @@ import com.studentseva.common.exceptions.ForbiddenException;
 import com.studentseva.common.exceptions.NotFoundException;
 import com.studentseva.media.MediaStorageException;
 import jakarta.validation.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -135,6 +136,16 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleMediaStorage(MediaStorageException ex) {
         ex.printStackTrace();
         return buildResponse(HttpStatus.BAD_GATEWAY, "MEDIA_STORAGE_ERROR", ex.getMessage());
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, Object>> handleDataIntegrity(DataIntegrityViolationException ex) {
+        ex.printStackTrace();
+        return buildResponse(
+                HttpStatus.BAD_REQUEST,
+                "INVALID_DATA",
+                "Submitted data violates a database constraint or length limit. Please check your inputs and try again."
+        );
     }
 
     @ExceptionHandler(IllegalStateException.class)

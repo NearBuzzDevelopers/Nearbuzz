@@ -17,7 +17,32 @@ import java.nio.file.StandardCopyOption;
 public class LocalDevStorageService implements StorageService {
 
     private static final Logger log = LoggerFactory.getLogger(LocalDevStorageService.class);
-    private final Path rootDir = Paths.get("uploads").toAbsolutePath().normalize();
+    private final Path rootDir = resolveWritableRoot();
+
+    private static Path resolveWritableRoot() {
+        Path primary = Paths.get("uploads").toAbsolutePath().normalize();
+        try {
+            Files.createDirectories(primary);
+            if (Files.isWritable(primary)) {
+                return primary;
+            }
+        } catch (IOException ignored) {
+            // Fall through to temp directory if working directory is read-only
+        }
+        Path fallback = Paths.get(System.getProperty("java.io.tmpdir"), "nearbuzz-uploads")
+                .toAbsolutePath().normalize();
+        try {
+            Files.createDirectories(fallback);
+        } catch (IOException ex) {
+            log.warn("Could not pre-create upload fallback dir {}: {}", fallback, ex.getMessage());
+        }
+        log.warn("Primary uploads directory {} is not writable; using fallback {}", primary, fallback);
+        return fallback;
+    }
+
+    public Path getRootDir() {
+        return rootDir;
+    }
 
     @Override
     public StoredObject store(String storageKey, InputStream data, long contentLength, String contentType) {
@@ -30,7 +55,7 @@ public class LocalDevStorageService implements StorageService {
             Files.copy(data, target, StandardCopyOption.REPLACE_EXISTING);
             return new StoredObject(storageKey, "/uploads/" + storageKey);
         } catch (IOException ex) {
-            throw new RuntimeException("Failed to store uploaded file locally", ex);
+            throw new MediaStorageException("Could not save photo to server storage right now. Please try again.", ex);
         }
     }
 
