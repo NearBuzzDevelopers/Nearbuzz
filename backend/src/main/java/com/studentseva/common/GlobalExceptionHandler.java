@@ -2,6 +2,7 @@ package com.studentseva.common;
 
 import com.studentseva.common.exceptions.ForbiddenException;
 import com.studentseva.common.exceptions.NotFoundException;
+import com.studentseva.media.MediaStorageException;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
@@ -10,6 +11,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Instant;
@@ -115,7 +118,23 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<Map<String, Object>> handleMaxUploadSize(MaxUploadSizeExceededException ex) {
-        return buildResponse(HttpStatus.BAD_REQUEST, "FILE_TOO_LARGE", "Uploaded image must be 5 MB or smaller.");
+        return buildResponse(HttpStatus.BAD_REQUEST, "FILE_TOO_LARGE", "Uploaded image must be 15 MB or smaller.");
+    }
+
+    @ExceptionHandler(MultipartException.class)
+    public ResponseEntity<Map<String, Object>> handleMultipartException(MultipartException ex) {
+        return buildResponse(HttpStatus.BAD_REQUEST, "INVALID_MULTIPART", "Could not read uploaded photo. Please try selecting a smaller image.");
+    }
+
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<Map<String, Object>> handleMissingPart(MissingServletRequestPartException ex) {
+        return buildResponse(HttpStatus.BAD_REQUEST, "MISSING_FILE", "Photo file is required for upload.");
+    }
+
+    @ExceptionHandler(MediaStorageException.class)
+    public ResponseEntity<Map<String, Object>> handleMediaStorage(MediaStorageException ex) {
+        ex.printStackTrace();
+        return buildResponse(HttpStatus.BAD_GATEWAY, "MEDIA_STORAGE_ERROR", ex.getMessage());
     }
 
     @ExceptionHandler(IllegalStateException.class)

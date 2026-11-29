@@ -19,12 +19,22 @@ import java.util.UUID;
 @Service
 public class MediaUploadService {
 
-    private static final long MAX_IMAGE_BYTES = 5L * 1024 * 1024; // 5 MB
+    private static final long MAX_IMAGE_BYTES = 15L * 1024 * 1024; // 15 MB
     private static final Map<String, String> ALLOWED_CONTENT_TYPES = Map.of(
             "image/jpeg", ".jpg",
             "image/jpg", ".jpg",
             "image/png", ".png",
-            "image/webp", ".webp"
+            "image/webp", ".webp",
+            "image/heic", ".heic",
+            "image/heif", ".heif"
+    );
+    private static final Map<String, String> ALLOWED_EXTENSIONS = Map.of(
+            ".jpg", ".jpg",
+            ".jpeg", ".jpg",
+            ".png", ".png",
+            ".webp", ".webp",
+            ".heic", ".heic",
+            ".heif", ".heif"
     );
 
     private final StorageService storageService;
@@ -61,12 +71,19 @@ public class MediaUploadService {
             throw new IllegalArgumentException("Image file must not be empty.");
         }
         if (file.getSize() > MAX_IMAGE_BYTES) {
-            throw new IllegalArgumentException("Image size exceeds the 5 MB limit.");
+            throw new IllegalArgumentException("Image size exceeds the 15 MB limit.");
         }
-        String contentType = file.getContentType() != null ? file.getContentType().toLowerCase() : "";
+        String rawType = file.getContentType() != null ? file.getContentType() : "";
+        String contentType = rawType.split(";")[0].trim().toLowerCase();
         String extension = ALLOWED_CONTENT_TYPES.get(contentType);
         if (extension == null) {
-            throw new IllegalArgumentException("Only JPEG, PNG, and WEBP images are supported.");
+            extension = inferExtensionFromFilename(file.getOriginalFilename());
+            if (extension != null && (contentType.isEmpty() || "application/octet-stream".equals(contentType))) {
+                contentType = contentTypeForExtension(extension);
+            }
+        }
+        if (extension == null) {
+            throw new IllegalArgumentException("Unsupported image format. Please choose a JPG, PNG, WEBP, or HEIC photo.");
         }
 
         // 3. Build collision-proof object key without trusting client filename
@@ -76,7 +93,7 @@ public class MediaUploadService {
         try (InputStream in = file.getInputStream()) {
             stored = storageService.store(storageKey, in, file.getSize(), contentType);
         } catch (IOException ex) {
-            throw new RuntimeException("Failed to read uploaded image stream", ex);
+            throw new MediaStorageException("Could not read uploaded photo stream. Please try again.", ex);
         }
 
         // 4. Persist metadata; clean up stored object if database write fails
@@ -87,12 +104,37 @@ public class MediaUploadService {
                     userEmail
             );
         } catch (RuntimeException ex) {
-            storageService.delete(stored.storageKey());
+            try {
+                storageService.delete(stored.storageKey());
+            } catch (RuntimeException ignored) {
+                // Best-effort cleanup; surface the primary failure
+            }
             throw ex;
         }
     }
 
     public String getActiveStorageBackend() {
         return storageService.getBackendName();
+    }
+
+    private static String inferExtensionFromFilename(String filename) {
+        if (filename == null) {
+            return null;
+        }
+        int dot = filename.lastIndexOf('.');
+        if (dot < 0 || dot == filename.length() - 1) {
+            return null;
+        }
+        return ALLOWED_EXTENSIONS.get(filename.substring(dot).toLowerCase());
+    }
+
+    private static String contentTypeForExtension(String extension) {
+        return switch (extension) {
+            case ".png" -> "image/png";
+            case ".webp" -> "image/webp";
+            case ".heic" -> "image/heic";
+            case ".heif" -> "image/heif";
+            default -> "image/jpeg";
+        };
     }
 }

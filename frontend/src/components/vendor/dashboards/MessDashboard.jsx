@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import api from '../../../api/axios';
+import { uploadBusinessPhoto } from '../../../utils/mediaUpload';
 import {
   LocationPickerMap,
   NoticeComposer,
@@ -503,15 +504,11 @@ export default function MessDashboard({
     setUploadingMealPhoto(mealKey);
     try {
       const prevPhotoId = todayMenu[mealKey]?.photoId;
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('caption', `Menu: ${mealKey === 'lunch' ? 'Lunch' : 'Dinner'}`);
-      const uploadRes = await api.post(
-        `/businesses/${business.id}/photos/upload`,
-        formData,
-        { headers: { 'Content-Type': 'multipart/form-data' } }
+      const uploaded = await uploadBusinessPhoto(
+        business.id,
+        file,
+        `Menu: ${mealKey === 'lunch' ? 'Lunch' : 'Dinner'}`
       );
-      const uploaded = uploadRes.data;
       const nowTime = formatTimeStamp();
       const updatedMenu = {
         ...todayMenu,
@@ -741,16 +738,11 @@ export default function MessDashboard({
     if (!file) return;
     setUploadingGallery(true);
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('caption', 'Rate Card & Kitchen');
-      const res = await api.post(`/businesses/${business.id}/photos/upload`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-      setGalleryPhotos((prev) => [...prev, res.data]);
+      const uploaded = await uploadBusinessPhoto(business.id, file, 'Rate Card & Kitchen');
+      setGalleryPhotos((prev) => [...prev, uploaded]);
       showToast('Photo uploaded to Mess gallery!');
-    } catch {
-      showToast('Photo upload failed.', 'error');
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Photo upload failed.', 'error');
     } finally {
       setUploadingGallery(false);
     }

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import api from '../../../api/axios';
+import { uploadBusinessPhoto } from '../../../utils/mediaUpload';
 import {
   LocationPickerMap,
   NoticeComposer,
@@ -161,13 +162,8 @@ export default function HostelDashboard({
   }, []);
 
   async function uploadSinglePhoto(file, caption) {
-    const formData = new FormData();
-    formData.append('file', file);
-    if (caption) formData.append('caption', caption);
-    const res = await api.post(`/businesses/${business.id}/photos/upload`, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-    return { id: res.data.id, url: res.data.publicUrl };
+    const uploaded = await uploadBusinessPhoto(business.id, file, caption);
+    return { id: uploaded.id, url: uploaded.publicUrl };
   }
 
   function handleDraftPhotoFiles(e) {
@@ -675,7 +671,7 @@ export default function HostelDashboard({
                           <span>+ Select Room Photos</span>
                           <input
                             type="file"
-                            accept="image/jpeg,image/png,image/webp"
+                            accept="image/*"
                             multiple
                             className="hidden"
                             onChange={handleDraftPhotoFiles}
@@ -858,7 +854,7 @@ export default function HostelDashboard({
                           <span>+ Add Photo</span>
                           <input
                             type="file"
-                            accept="image/jpeg,image/png,image/webp"
+                            accept="image/*"
                             className="hidden"
                             onChange={(e) => handleAddPhotoToRoom(room, e)}
                           />
@@ -1011,7 +1007,7 @@ export default function HostelDashboard({
                 <span>📷 {uploadingBuilding ? 'Uploading...' : 'Upload Building Photos'}</span>
                 <input
                   type="file"
-                  accept="image/jpeg,image/png,image/webp"
+                  accept="image/*"
                   multiple
                   disabled={uploadingBuilding}
                   className="hidden"

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import api from '../../../api/axios';
+import { uploadBusinessPhoto } from '../../../utils/mediaUpload';
 import {
   LocationPickerMap,
   NoticeComposer,
@@ -524,19 +525,13 @@ export default function KiranaDashboard({
     if (!file) return;
     setUploadingPhoto(true);
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append(
-        'caption',
-        file.name.replace(/\.[^/.]+$/, '').slice(0, 32) || 'Price List & Store'
-      );
-      const res = await api.post(`/businesses/${businessId}/photos/upload`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-      setGalleryPhotos((prev) => [res.data, ...prev]);
+      const caption =
+        file.name.replace(/\.[^/.]+$/, '').slice(0, 32) || 'Price List & Store';
+      const uploaded = await uploadBusinessPhoto(businessId, file, caption);
+      setGalleryPhotos((prev) => [uploaded, ...prev]);
       showToast('Photo uploaded!');
-    } catch {
-      showToast('Photo upload failed. Use JPG/PNG under 5MB.', 'error');
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Photo upload failed.', 'error');
     } finally {
       setUploadingPhoto(false);
     }

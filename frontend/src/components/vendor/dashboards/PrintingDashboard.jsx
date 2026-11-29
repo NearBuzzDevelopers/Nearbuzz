@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import api from '../../../api/axios';
+import { uploadBusinessPhoto } from '../../../utils/mediaUpload';
 import {
   LocationPickerMap,
   NoticeComposer,
@@ -545,15 +546,11 @@ export default function PrintingDashboard({
     setUploadingRateCard(true);
     try {
       const prevPhotoId = rateCardPhoto.photoId;
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('caption', 'RateCard: Paper Rate Card');
-      const uploadRes = await api.post(
-        `/businesses/${businessId}/photos/upload`,
-        formData,
-        { headers: { 'Content-Type': 'multipart/form-data' } }
+      const uploaded = await uploadBusinessPhoto(
+        businessId,
+        file,
+        'RateCard: Paper Rate Card'
       );
-      const uploaded = uploadRes.data;
       const nextRateCard = {
         url: uploaded.publicUrl,
         photoId: uploaded.id,
@@ -745,16 +742,11 @@ export default function PrintingDashboard({
     if (!file) return;
     setUploadingGallery(true);
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('caption', 'Print Shop & Machines');
-      const res = await api.post(`/businesses/${businessId}/photos/upload`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-      setGalleryPhotos((prev) => [...prev, res.data]);
+      const uploaded = await uploadBusinessPhoto(businessId, file, 'Print Shop & Machines');
+      setGalleryPhotos((prev) => [...prev, uploaded]);
       showToast('Shop photo uploaded!');
-    } catch {
-      showToast('Photo upload failed.', 'error');
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Photo upload failed.', 'error');
     } finally {
       setUploadingGallery(false);
     }

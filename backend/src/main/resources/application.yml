@@ -36,8 +36,8 @@ spring:
 
   servlet:
     multipart:
-      max-file-size: 5MB
-      max-request-size: 6MB
+      max-file-size: 15MB
+      max-request-size: 20MB
 
   # Exclude only mail for now until we configure Gmail SMTP credentials in Day 4
   autoconfigure:

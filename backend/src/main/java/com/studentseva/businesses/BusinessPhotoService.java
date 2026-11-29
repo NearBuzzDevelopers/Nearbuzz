@@ -16,7 +16,7 @@ import java.util.UUID;
 @Service
 public class BusinessPhotoService {
 
-    private static final int MAX_PHOTOS_PER_BUSINESS = 10;
+    private static final int MAX_PHOTOS_PER_BUSINESS = 30;
 
     private final BusinessPhotoRepository photoRepository;
     private final BusinessRepository businessRepository;

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/axios';
+import { uploadBusinessPhoto } from '../utils/mediaUpload';
 import {
   LocationPickerMap,
   WeeklyOpeningHoursEditor,
@@ -182,12 +183,7 @@ export default function VendorStudio({ business, onBusinessUpdated }) {
     setUploading(true);
     setError('');
     try {
-      const formData = new FormData();
-      formData.append('file', photoFile);
-      if (photoCaption.trim()) formData.append('caption', photoCaption.trim());
-      await api.post(`/businesses/${business.id}/photos/upload`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      await uploadBusinessPhoto(business.id, photoFile, photoCaption.trim());
       setPhotoFile(null);
       setPhotoCaption('');
       notifySuccess('Photo added to your shop page!');
@@ -467,7 +463,7 @@ export default function VendorStudio({ business, onBusinessUpdated }) {
           >
             <input
               type="file"
-              accept="image/jpeg,image/png,image/webp"
+              accept="image/*"
               onChange={(e) => setPhotoFile(e.target.files?.[0] || null)}
               required
               className="text-sm text-gray-700"

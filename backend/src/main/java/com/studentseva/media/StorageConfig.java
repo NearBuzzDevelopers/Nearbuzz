@@ -8,6 +8,8 @@ import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
+import software.amazon.awssdk.core.checksums.RequestChecksumCalculation;
+import software.amazon.awssdk.core.checksums.ResponseChecksumValidation;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.S3Configuration;
@@ -32,8 +34,12 @@ public class StorageConfig implements WebMvcConfigurer {
                     .credentialsProvider(StaticCredentialsProvider.create(
                             AwsBasicCredentials.create(r2.getAccessKeyId().trim(), r2.getSecretAccessKey().trim())))
                     .region(Region.of("auto"))
+                    // AWS SDK 2.30+ sends default CRC32 checksums / chunked trailers rejected by Cloudflare R2
+                    .requestChecksumCalculation(RequestChecksumCalculation.WHEN_REQUIRED)
+                    .responseChecksumValidation(ResponseChecksumValidation.WHEN_REQUIRED)
                     .serviceConfiguration(S3Configuration.builder()
                             .pathStyleAccessEnabled(true)
+                            .chunkedEncodingEnabled(false)
                             .build())
                     .build();
             log.info("StorageService initialized with Cloudflare R2 bucket '{}'", r2.getBucket());

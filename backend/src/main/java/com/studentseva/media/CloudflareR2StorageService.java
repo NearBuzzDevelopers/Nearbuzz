@@ -1,10 +1,12 @@
 package com.studentseva.media;
 
+import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
+import java.io.IOException;
 import java.io.InputStream;
 
 /**
@@ -22,17 +24,26 @@ public class CloudflareR2StorageService implements StorageService {
 
     @Override
     public StoredObject store(String storageKey, InputStream data, long contentLength, String contentType) {
-        PutObjectRequest putRequest = PutObjectRequest.builder()
-                .bucket(properties.getBucket())
-                .key(storageKey)
-                .contentType(contentType)
-                .contentLength(contentLength)
-                .build();
+        try {
+            // Buffer into byte[] so AWS SDK v2 can reliably sign checksums and retry transient R2 errors
+            byte[] bytes = data.readAllBytes();
+            String bucket = properties.getBucket().trim();
+            PutObjectRequest putRequest = PutObjectRequest.builder()
+                    .bucket(bucket)
+                    .key(storageKey)
+                    .contentType(contentType)
+                    .contentLength((long) bytes.length)
+                    .build();
 
-        s3Client.putObject(putRequest, RequestBody.fromInputStream(data, contentLength));
+            s3Client.putObject(putRequest, RequestBody.fromBytes(bytes));
 
-        String baseUrl = properties.getPublicUrl().replaceAll("/+$", "");
-        return new StoredObject(storageKey, baseUrl + "/" + storageKey);
+            String baseUrl = properties.getPublicUrl() != null
+                    ? properties.getPublicUrl().trim().replaceAll("/+$", "")
+                    : "";
+            return new StoredObject(storageKey, baseUrl + "/" + storageKey);
+        } catch (IOException | SdkException ex) {
+            throw new MediaStorageException("Could not save photo to media storage right now. Please try again.", ex);
+        }
     }
 
     @Override
@@ -41,7 +52,7 @@ public class CloudflareR2StorageService implements StorageService {
             return;
         }
         DeleteObjectRequest deleteRequest = DeleteObjectRequest.builder()
-                .bucket(properties.getBucket())
+                .bucket(properties.getBucket().trim())
                 .key(storageKey)
                 .build();
         s3Client.deleteObject(deleteRequest);
