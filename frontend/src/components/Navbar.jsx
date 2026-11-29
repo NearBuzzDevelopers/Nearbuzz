@@ -9,6 +9,7 @@ import {
   Store,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import ThemeToggle from './ThemeToggle';
 
 /**
  * Navbar — Unified Burnished Copper & Dark Espresso role-aware navigation bar.
@@ -98,7 +99,8 @@ export default function Navbar() {
           )}
         </nav>
 
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <ThemeToggle />
           {user ? (
             <>
               <div className="hidden md:flex items-center gap-2 text-xs text-[#FAF7F5] bg-white/[0.05] border border-white/10 px-3 py-1.5 rounded-full">

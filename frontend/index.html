@@ -12,6 +12,14 @@
       rel="stylesheet"
     />
     <title>NearBuzz — Hyperlocal Campus Discovery</title>
+    <script>
+      try {
+        if (localStorage.getItem('nearbuzz_theme') === 'light') {
+          document.documentElement.classList.add('theme-light');
+          document.documentElement.style.colorScheme = 'light';
+        }
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

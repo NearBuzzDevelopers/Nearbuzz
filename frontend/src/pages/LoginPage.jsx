@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, GraduationCap, Store } from 'lucide-react';
 import api from '../api/axios';
 import { useAuth, roleHomePath } from '../context/AuthContext';
 import { useLocationContext } from '../context/LocationContext';
+import ThemeToggle from '../components/ThemeToggle';
 import { getBusinessType, vendorDashboardPath } from '../utils/constants';
 
 /**
@@ -89,7 +90,10 @@ export default function LoginPage() {
   const isVendor = role === 'VENDOR';
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-10 bg-copper-noir text-[#FAF7F5]">
+    <div className="relative min-h-screen flex items-center justify-center px-4 py-10 bg-copper-noir text-[#FAF7F5]">
+      <div className="absolute top-5 right-5">
+        <ThemeToggle />
+      </div>
       <div className="w-full max-w-md animate-fade-up">
         {/* Brand Header */}
         <div className="text-center mb-7">

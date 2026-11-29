@@ -10,6 +10,7 @@ import {
   User,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import ThemeToggle from '../ThemeToggle';
 
 /**
  * Sticky Dark Espresso & Burnished Copper Student Navigation Bar + Mobile Bottom Dock.
@@ -105,7 +106,8 @@ export default function StudentNavbar({
           </nav>
 
           {/* Right User / Auth Actions */}
-          <div className="flex items-center gap-2.5 sm:gap-3.5">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <ThemeToggle />
             {user?.role === 'VENDOR' && (
               <Link
                 to="/vendor"
