@@ -57,6 +57,8 @@ function HostelDetailSection({ business, offerings, phoneForWhatsapp }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {rooms.map((r) => {
               const roomPhotos = Array.isArray(r.attributes?.photos) ? r.attributes.photos : [];
+              const firstPhotoUrl =
+                typeof roomPhotos[0] === 'string' ? roomPhotos[0] : roomPhotos[0]?.url;
               const cooling = r.attributes?.cooling || 'Standard';
               const vacant = Number(r.attributes?.vacantBeds ?? (r.status === 'AVAILABLE' ? 1 : 0));
               const isAvail = r.status === 'AVAILABLE' && vacant > 0;
@@ -64,9 +66,9 @@ function HostelDetailSection({ business, offerings, phoneForWhatsapp }) {
 
               return (
                 <div key={r.id} className="rounded-xl border border-white/10 overflow-hidden bg-[#14110F]">
-                  {roomPhotos.length > 0 ? (
+                  {firstPhotoUrl ? (
                     <img
-                      src={roomPhotos[0]}
+                      src={firstPhotoUrl}
                       alt={r.title}
                       className="w-full h-32 object-cover bg-[#1C1917]"
                     />
