@@ -107,6 +107,12 @@ export const UPDATE_TYPE_LABELS = {
 
 export const CAMPUS_PRESETS = [
   {
+    id: 'acropolis',
+    lat: 22.7937,
+    lng: 75.9262,
+    label: 'Acropolis Institute (AITR), Indore',
+  },
+  {
     id: 'indore',
     lat: 22.6847,
     lng: 75.8639,
