@@ -2,9 +2,9 @@
 
 # NearBuzz
 
-**Hyperlocal Campus Services Discovery & Live Availability Platform**
+**Hyperlocal Student Services Discovery & Live Availability Platform**
 
-*Zero-brokerage geospatial discovery connecting university students with nearby verified hostels, messes, print shops, bookstores, kirana marts, and study libraries.*
+*Zero-brokerage geospatial discovery connecting students with nearby verified hostels, messes, print shops, bookstores, kirana marts, and study libraries.*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-F97316.svg?style=for-the-badge)](./LICENSE)
 [![Java 21](https://img.shields.io/badge/Java-21%20LTS-007396.svg?style=for-the-badge&logo=openjdk&logoColor=white)](https://openjdk.org/)
@@ -13,17 +13,32 @@
 [![PostgreSQL + PostGIS](https://img.shields.io/badge/PostgreSQL%2017-PostGIS%203.4-4169E1.svg?style=for-the-badge&logo=postgresql&logoColor=white)](https://postgis.net/)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind%20CSS-v4-06B6D4.svg?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 
-[Live Web App](https://nearbuzz-gilt.vercel.app) · [Swagger API Docs](https://nearbuzz-backend.onrender.com/swagger-ui.html) · [Deployment Guide](./DEPLOYMENT.md) · [Security Policy](./SECURITY.md)
+[**Open Live Website**](https://nearbuzz-gilt.vercel.app) · [**Explore API Docs (Swagger)**](https://nearbuzz-backend.onrender.com/swagger-ui.html) · [**Deployment Guide**](./DEPLOYMENT.md) · [**Security Policy**](./SECURITY.md)
 
 </div>
 
 ---
 
+## Live Website & Service Links
+
+| Portal / Service | Live URL | Access |
+| :--- | :--- | :--- |
+| **Student Discovery & Map** | https://nearbuzz-gilt.vercel.app | Public |
+| **Live Updates Feed** | https://nearbuzz-gilt.vercel.app/feed | Public / Signed-in |
+| **Passwordless OTP Sign In** | https://nearbuzz-gilt.vercel.app/login | Public |
+| **Student Saved Hub** | https://nearbuzz-gilt.vercel.app/dashboard | Authenticated (`STUDENT`) |
+| **Shop Owner / Vendor Studio** | https://nearbuzz-gilt.vercel.app/vendor | Authenticated (`VENDOR`) |
+| **Admin Control Center** | https://nearbuzz-gilt.vercel.app/admin | Authenticated (`ADMIN`) |
+| **Backend API Health Check** | https://nearbuzz-backend.onrender.com/api/v1/health | Public |
+| **Swagger / OpenAPI Docs** | https://nearbuzz-backend.onrender.com/swagger-ui.html | Public |
+
+---
+
 ## Overview
 
-**NearBuzz** (backend package `com.studentseva`) is a full-stack, two-sided hyperlocal discovery platform engineered for Indian college ecosystems—including **Acropolis Institute of Technology & Research (AITR)** and surrounding Indore campus corridors.
+**NearBuzz** (backend package `com.studentseva`) is a full-stack, two-sided hyperlocal discovery platform built specifically for **students** living in busy educational and hostel neighbourhoods.
 
-Instead of generic map pins, broker relays, or high-commission delivery aggregators, NearBuzz delivers **exact WGS 84 geodesic distance sorting**, **live bed/seat/menu availability backed by JPA `@Version` optimistic locking**, **Google Gemini 2.0 Flash conversational search with deterministic regex fallback**, **mobile-resilient image compression**, and **role-isolated portals** for Students, Shop Owners, and Campus Administrators.
+Instead of generic map pins, property broker middlemen, or high-commission delivery apps, NearBuzz gives students **exact WGS 84 geodesic distance sorting**, **live room/seat/menu availability backed by JPA `@Version` optimistic locking**, **Google Gemini 2.0 Flash conversational search with deterministic regex fallback**, **mobile-compressed photo uploads**, and **role-isolated portals** for Students, Shop Owners, and Platform Moderators.
 
 ---
 
@@ -33,37 +48,61 @@ Instead of generic map pins, broker relays, or high-commission delivery aggregat
 | :---: | :---: |
 | ![Student Discover Grid](./docs/screenshots/discover-dark.png) | ![Interactive Shop Detail Modal](./docs/screenshots/shop-detail-dark.png) |
 
-| Interactive Leaflet Campus Radar Map | Six-Vertical Vendor Studio Dashboard |
+| Interactive Leaflet Student Radar Map | Six-Vertical Vendor Studio Dashboard |
 | :---: | :---: |
-| ![Interactive Campus Map](./docs/screenshots/campus-map-dark.png) | ![Vendor Studio Dashboard](./docs/screenshots/vendor-studio-dark.png) |
+| ![Interactive Map View](./docs/screenshots/campus-map-dark.png) | ![Vendor Studio Dashboard](./docs/screenshots/vendor-studio-dark.png) |
 
-> Supports an instant **Sun / Moon theme switcher** toggling between **Copper Noir (Dark)** and **Warm Alabaster & Copper (Light)** with `localStorage` persistence across all portals.
+> Includes a built-in **Sun / Moon theme switcher** toggling between **Copper Noir (Dark)** and **Warm Alabaster & Copper (Light)** with `localStorage` persistence across every route.
+
+---
+
+## Complete Platform Workflow
+
+```mermaid
+flowchart LR
+    U["User Opens NearBuzz SPA"] --> L{"Role / Entry"}
+    L -->|"Public / Student"| D["HTML5 GPS or Area Preset"]
+    D --> S["Nearby PostGIS GiST Scan or Gemini AI + Regex Search"]
+    S --> V["Explore Grid & Leaflet Map (Live IST Open Status + Room/Food Photos)"]
+    V --> C["Compare Hostels/Libraries Side-by-Side or Contact Owner Directly"]
+    V --> A1["Optional Email OTP Sign-In -> Save Bookmarks, Follow & Report"]
+
+    L -->|"Shop Owner"| A2["6-Digit Email OTP -> 3-Step Category & Leaflet Map Pin Wizard"]
+    A2 --> VD["Dedicated Vertical Studio (Hostel, Mess, Printing, Books, Kirana, Library)"]
+    VD --> M["1-Tap +/- Vacant Steppers (@Version), Compressed Photos & Voice Notices"]
+    M --> S
+
+    L -->|"Platform Admin"| AD["Admin Control Center (/admin)"]
+    AD --> MOD["Triage Reports, Verify/Suspend Shops, Broadcast Alerts -> Audit Log"]
+    MOD --> S
+```
+
+### 1. Student Discovery & Engagement Flow
+1. **Locate:** Opens at `/` and resolves GPS coordinates cleanly via HTML5 Geolocation (with instant student-hub presets if location permission is blocked).
+2. **Search & Filter:** Students browse by category pill or type conversational prompts such as `"AC hostel under 8000 within 2 km"` into `AiQueryParserService` (Gemini 2.0 Flash + regex fallback). PostgreSQL/PostGIS (`ST_DWithin` + `ST_Distance`) returns distance-sorted listings in 3 constant queries.
+3. **Inspect & Compare:** Students view live `Asia/Kolkata` open/closed status, individual hostel room photos, daily mess lunch/dinner thali photos, per-page print tariffs, and compare up to 3 Hostels or Study Libraries side by side—then call or WhatsApp owners directly with zero brokerage.
+4. **Save, Follow & Report:** Signing in via passwordless 6-digit Email OTP unlocks persistent Bookmarks (`/dashboard`), shop Follow feeds (`/feed`), and listing inaccuracy reporting.
+
+### 2. Shop Owner (Vendor) Workflow
+1. **Passwordless Onboarding:** Shop owners sign in at `/login` using a 6-digit BCrypt-hashed Email OTP and complete a 3-step wizard (choose 1 of 6 verticals -> enter shop info -> drop an interactive Leaflet GPS pin).
+2. **Tailored Vertical Studio:** Owners are routed directly to `/vendor/{hostel|mess|printing|books|kirana|library}`:
+   - Toggle vacant hostel beds or library seats with single-tap `+/-` steppers (`PUT /offerings/{id}` with `@Version` lock).
+   - Upload room, food, rate-card, or exterior photos straight from a phone (`mediaUpload.js` compresses large photos on canvas before multipart upload to Cloudflare R2 / writable local fallback).
+   - Dictate live updates hands-free using the **Web Speech API** notice composer and preview how listings appear to students.
+
+### 3. Admin Moderation & Trust Workflow
+1. **Triage & Inspection:** `ROLE_ADMIN` moderators sign in to `/admin` to view live KPIs, review student-submitted reports, and inspect any shop's live offerings and hours in `ShopInspectorDrawer`.
+2. **Verify, Suspend & Audit:** Moderators verify `PENDING` listings, suspend misleading shops with a documented reason (removing them immediately from student queries), publish platform-wide broadcast banners, and record every action atomically in `moderation_audit_logs`.
 
 ---
 
 ## Key Capabilities
 
-### Student Discovery & Campus Radar
-- **PostGIS Geodesic Spatial Search:** Native `ST_DWithin` filtering and `ST_Distance` ascending ranking over `GEOGRAPHY(Point, 4326)` indexed with a **PostGIS GiST R-Tree**, paired with constant-count batched catalog hydration (`3` SQL queries per search, eliminating `N+1` ORM overhead).
-- **Hybrid AI Natural-Language Search:** `AiQueryParserService` extracts structured `{category, radiusMeters, maxPrice, keywords}` using **Google Gemini 2.0 Flash** (`temperature: 0.1`) with an instant deterministic regex + keyword-hint fallback when offline or unkeyed.
-- **Six Canonical Campus Verticals:**
-  - **Hostels & PGs** — AC/Cooler tiers, vacant bed counts, curfew rules, room interior photos, and side-by-side Compare drawer.
-  - **Mess & Tiffin** — Pure Veg / Jain / Non-Veg dietary badges, trial plate rates, and daily Lunch & Dinner thali photos.
-  - **Printing & Xerox** — Single/duplex B&W and colour rates, spiral/hardbound thesis binding, and rush status.
-  - **Books & Stationery** — New vs second-hand stock, 50% semester buyback toggle, drafters & lab coats.
-  - **Kirana & Essentials** — 20L RO water delivery, dairy, late-night snacks, and pack/combo items.
-  - **Study Libraries** — Shift plans, 24x7 Wi-Fi/AC cubicles, live vacant seat counts, and side-by-side Compare drawer.
-- **IST Live Hours, Bookmarks, Follows & Reports:** Evaluates open/closed status strictly in `Asia/Kolkata`, supports independent Saved Bookmarks, Follow Updates feeds, and community issue reporting.
-
-### Merchant Studio & Admin Governance
-- **3-Step Map-Pinned Onboarding:** Guided category-first registration with interactive **Leaflet + OpenStreetMap** GPS coordinate pinning.
-- **1-Tap Live Inventory & Voice Notices:** Thumb-friendly `+/-` vacant bed/seat steppers protected by `@Version` optimistic locking (`409 Conflict` guard) plus **Web Speech API** voice dictation for notices.
-- **Mobile-Resilient Photo Uploads:** Automatic client-side canvas downscaling (`<= 1600px` JPEG via `mediaUpload.js`), backend MIME/extension normalization (`JPEG`/`PNG`/`WEBP`/`HEIC` up to `15 MB`), and **Cloudflare R2** S3 storage (`aws-sdk` 2.30+ checksum-safe config) with automatic writable container fallback (`LOCAL_DEV`).
-- **Admin Control Center:** `ROLE_ADMIN` dashboard with KPI overview cards, Student Reports Queue, Shop Inspector drawer, `VERIFIED`/`SUSPENDED` status controls, role switching with self-protection guards, Campus Broadcasts, and immutable `moderation_audit_logs`.
-
-### Authentication & Multi-Campus Presets
-- **Passwordless Email OTP + Dual-Transport JWT:** Single-use 6-digit OTPs hashed with BCrypt (5-min expiry, rate-limited at 5 requests / 10 minutes via Brevo HTTPS v3 or SMTP), issuing 7-day HMAC-SHA256 JWTs carried via both `HttpOnly` cookies and `Authorization: Bearer` headers.
-- **Instant Campus Presets:** Defaults cleanly to **Acropolis Institute (AITR), Indore** (`22.7937° N, 75.9262° E`) with switcher presets for **Bholaram Ustad Marg, Indore** and **Knowledge Park II, Greater Noida** alongside HTML5 GPS.
+- **PostGIS Geodesic Spatial Search:** Native `ST_DWithin` filtering and `ST_Distance` ascending ranking over `GEOGRAPHY(Point, 4326)` with a **GiST spatial index** and constant 3-query batched hydration.
+- **Hybrid AI Natural-Language Search:** Structured `{category, radiusMeters, maxPrice, keywords}` extraction via **Google Gemini 2.0 Flash** (`temperature: 0.1`) with an instant offline deterministic regex fallback.
+- **Six Canonical Student Service Verticals:** Hostels & PGs, Mess & Tiffin, Printing & Xerox, Books & Stationery, Kirana & Essentials, and Study Libraries.
+- **Mobile-Resilient Photo Pipeline:** Client-side canvas image downscaling (`<= 1600px` JPEG), backend MIME/extension fallback (`JPEG`/`PNG`/`WEBP`/`HEIC` up to `15 MB`), and **Cloudflare R2** S3 storage (`aws-sdk` 2.30+ checksum-safe setup) with container-writable `LOCAL_DEV` fallback.
+- **Passwordless Email OTP & Dual-Transport JWT:** Single-use 6-digit BCrypt OTPs (5-min expiry, throttled 5 req / 10 min via Brevo HTTPS v3 or SMTP) issuing 7-day HMAC-SHA256 JWTs across both `HttpOnly` cookies and `Authorization: Bearer` headers.
 
 ---
 
@@ -71,11 +110,11 @@ Instead of generic map pins, broker relays, or high-commission delivery aggregat
 
 | Layer | Technologies & Configuration |
 | :--- | :--- |
-| **Backend API** | Java 21 LTS, Spring Boot `3.4.3`, Spring Security 6, Spring Data JPA, Hibernate Spatial `6.6` (JTS), JJWT `0.12.6`, AWS SDK v2 S3 (`2.30.12`), OpenAPI / Swagger |
+| **Backend API Runtime** | **Java 21 LTS + Spring Boot `3.4.3`** (NO Node.js backend), Spring Security 6, Spring Data JPA, Hibernate Spatial `6.6` (JTS), JJWT `0.12.6`, AWS SDK v2 S3 (`2.30.12`), OpenAPI / Swagger |
 | **Database** | PostgreSQL `17` + PostGIS `3.4` (Supabase Session Pooler), Flyway migrations `V1–V9`, HikariCP (`max-pool-size: 5`), `ddl-auto: validate` |
-| **Frontend SPA** | React `19.3`, Vite `8.3`, Tailwind CSS `v4`, React Router `7.18`, Axios `1.21`, Leaflet `1.9.4`, Lucide Icons |
+| **Frontend Client** | React `19.3`, Vite `8.3` (static SPA build tooling), Tailwind CSS `v4`, React Router `7.18`, Axios `1.21`, Leaflet `1.9.4`, Lucide Icons |
 | **AI & Cloud Services** | Google Gemini `2.0 Flash` REST API, Cloudflare R2 Object Storage, Brevo Transactional Email API |
-| **Deployment** | Render (2-stage Alpine Docker container, `384 MB` heap tuning) · Vercel Edge CDN (`vercel.json` SPA rewrites) |
+| **Hosting** | Render (2-stage Alpine Java 21 Docker container, `384 MB` heap tuning) · Vercel Edge CDN (`vercel.json` SPA rewrites) |
 
 ---
 
@@ -96,20 +135,20 @@ Instead of generic map pins, broker relays, or high-commission delivery aggregat
 │   │   ├── reports/                      # Community listing reports & triage queue
 │   │   ├── updates/                      # Expiry-aware vendor notices & Following feed
 │   │   └── users/                        # User identity, roles (STUDENT | VENDOR | ADMIN), status
-│   ├── src/main/resources/db/migration/  # Flyway SQL migrations (V1 schema -> V9 Acropolis rooms/food photos)
+│   ├── src/main/resources/db/migration/  # Flyway SQL migrations (V1 schema -> V9 seeded student venues & photos)
 │   ├── src/test/java/com/studentseva/    # JUnit 5 + Mockito suites (18/18 passing tests)
 │   └── Dockerfile                        # Multi-stage Java 21 Alpine image with writable /app/uploads
 ├── frontend/                             # React 19 + Vite 8 + Tailwind CSS v4 SPA (50 client modules)
-│   ├── public/images/                    # Bundled category & Acropolis room/thali demo photography
+│   ├── public/images/                    # Bundled category & room/thali showcase photography
 │   ├── src/
 │   │   ├── api/                          # Axios client with Bearer JWT + FormData boundary handling
 │   │   ├── components/                   # Student, Vendor (6 vertical dashboards), Admin UI, ThemeToggle
 │   │   ├── context/                      # AuthContext, LocationContext, ThemeContext (Dark/Light)
 │   │   ├── pages/                        # Explore, BusinessDetail, UpdatesFeed, Dashboard, VendorPortal, Admin, Login
-│   │   └── utils/                        # constants.js (campus presets), mediaUpload.js (canvas compressor)
+│   │   └── utils/                        # constants.js (location presets), mediaUpload.js (canvas compressor)
 │   └── vercel.json                       # SPA fallback rewrites
 ├── docs/screenshots/                     # Verified dark-theme showcase captures
-├── NearBuzz_Project_Report.pdf           # Academic B.Tech Project Report (60 pages)
+├── NearBuzz_Project_Report.pdf           # Academic Project Report (60 pages)
 ├── NearBuzz_Research_Paper.pdf           # IEEE-format Research Paper (5 pages)
 ├── DEPLOYMENT.md                         # Production deployment walkthrough (Supabase + Render + Vercel)
 ├── CONTRIBUTING.md                       # Contribution workflow and quality gates
@@ -140,9 +179,9 @@ Instead of generic map pins, broker relays, or high-commission delivery aggregat
 ## Local Development Quickstart
 
 ### Prerequisites
-- **Java 21+** (Maven Wrapper included)
-- **Node.js 20+** and `npm`
+- **Java 21 LTS** (Maven Wrapper `mvnw` / `mvnw.cmd` included — runs the entire Spring Boot backend)
 - **PostgreSQL 16/17 with PostGIS** (or Supabase Session Pooler connection string)
+- **`npm` / Vite 8 build toolchain** *(used only to compile and serve the React static bundle during frontend development; no Node.js backend server is used)*
 
 ### 1. Configure Environment Variables
 Copy `.env.example` to `.env` (never commit `.env`) and populate your database URL, JWT secret, and optional Gemini/Brevo/R2 keys:
@@ -150,7 +189,7 @@ Copy `.env.example` to `.env` (never commit `.env`) and populate your database U
 cp .env.example .env
 ```
 
-### 2. Run Backend (Spring Boot)
+### 2. Run Backend (Java 21 / Spring Boot)
 ```powershell
 cd backend
 .\mvnw.cmd test
@@ -159,7 +198,7 @@ cd backend
 - API runs at `http://localhost:8080`
 - Interactive Swagger UI: `http://localhost:8080/swagger-ui.html`
 
-### 3. Run Frontend (React + Vite)
+### 3. Build / Run Frontend (React + Vite)
 ```powershell
 cd frontend
 npm install
@@ -167,7 +206,7 @@ npm run lint
 npm run build
 npm run dev
 ```
-- SPA runs at `http://localhost:5173` and proxies `/api/v1` and `/uploads` cleanly to `http://localhost:8080`.
+- Dev server runs at `http://localhost:5173` and proxies `/api/v1` and `/uploads` cleanly to `http://localhost:8080`.
 
 ### 4. Production Deployment
 See [DEPLOYMENT.md](./DEPLOYMENT.md) for the complete Supabase PostGIS + Cloudflare R2 + Render Docker + Vercel deployment guide.
@@ -188,15 +227,12 @@ See [DEPLOYMENT.md](./DEPLOYMENT.md) for the complete Supabase PostGIS + Cloudfl
 
 ---
 
-## Contributors & Academic Context
-
-Developed in the **Department of Information Technology, Acropolis Institute of Technology & Research (AITR), Indore (M.P.)**:
+## Contributors
 
 - **Pushpraj Singhal** (`pushprajsinghal14@gmail.com`)
 - **Samyak Choudhary** (`samyak81a@gmail.com`)
 - **Vinay Kumar Patel** (`patel51724@gmail.com`)
 - **Devesh Talreja** (`devesh78901@gmail.com`)
-- **Project In-charge:** Prof. Pawan Kumar Gupta (`pawangupta@acropolis.in`)
 
 ---
 
@@ -208,10 +244,10 @@ NearBuzz integrates the following open-source libraries, services, and open data
 
 | Component | License | Attribution / Role |
 | :--- | :--- | :--- |
-| **Spring Boot, Spring Security, AWS SDK v2, Flyway, JJWT** | Apache License 2.0 | Backend REST API, security filter chain, S3 R2 client, schema migrations |
-| **React, React Router, Axios, Tailwind CSS, Vite** | MIT License | Frontend SPA rendering, routing, HTTP transport, styling, bundling |
+| **Spring Boot, Spring Security, AWS SDK v2, Flyway, JJWT** | Apache License 2.0 | Java REST API backend, security filter chain, S3 R2 client, schema migrations |
+| **React, React Router, Axios, Tailwind CSS, Vite** | MIT License | Frontend SPA rendering, routing, HTTP transport, styling, static bundling |
 | **Lucide Icons** | ISC License | Crisp UI iconography across Student, Vendor, and Admin portals |
 | **PostgreSQL** | PostgreSQL License | Relational & `JSONB` transactional persistence |
 | **PostGIS** *(server extension)* | GNU GPL v2+ | Spatial `GEOGRAPHY(Point, 4326)` and GiST indexing on database server |
-| **Leaflet** | BSD-2-Clause License | Interactive campus maps and vendor GPS coordinate picker |
+| **Leaflet** | BSD-2-Clause License | Interactive maps and vendor GPS coordinate picker |
 | **OpenStreetMap & Carto Map Tiles** | ODbL 1.0 | Interactive street map tiles & nominatim geocoding attribution |
