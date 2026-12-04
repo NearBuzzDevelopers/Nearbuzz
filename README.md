@@ -229,10 +229,10 @@ See [DEPLOYMENT.md](./DEPLOYMENT.md) for the complete Supabase PostGIS + Cloudfl
 
 ## Contributors
 
-- **Pushpraj Singhal** (`pushprajsinghal14@gmail.com`)
-- **Samyak Choudhary** (`samyak81a@gmail.com`)
-- **Vinay Kumar Patel** (`patel51724@gmail.com`)
-- **Devesh Talreja** (`devesh78901@gmail.com`)
+- **Pushpraj Singhal**
+- **Samyak Choudhary**
+- **Vinay Kumar Patel**
+- **Devesh Talreja**
 
 ---
 
